@@ -1,0 +1,545 @@
+--- a/Pcp5Lean/Basic.lean
++++ b/Pcp5Lean/Basic.lean
+@@ -1,4 +1,5 @@
+-import Mathlib
++import Mathlib.Tactic
++import Mathlib.Data.List.Basic
+ 
+ /-!
+ A formalization of the terminal invariant and both directions of the
+@@ -439,9 +440,9 @@
+     (hv : v <:+ w) (hne : v ≠ []) : v ≠ List.replicate v.length c := by
+   intro hc
+   obtain ⟨x, rfl⟩ := hw
+-  obtain ⟨y, hy⟩ := List.suffix_iff_exists_eq_append.mp hv
++  obtain ⟨y, hy⟩ := hv
+   have hlast : v.getLast? = some b := by
+-    have he := congrArg List.getLast? hy
++    have he := congrArg List.getLast? hy.symm
+     simp only [List.getLast?_append] at he
+     cases v with
+     | nil => contradiction
+@@ -457,11 +458,17 @@
+ lemma runsBound_append {N : ℕ} {v w : List Letter} (hv : RunsBound N v)
+     (hw : RunsBound N w) (hend : EndsB v) : RunsBound N (v ++ w) := by
+   intro n hn
+-  rcases List.infix_append_iff_ne_nil.mp hn with h | h | ⟨a, d, ha, hd, heq, has, hdp⟩
+-  · exact hv n h
+-  · exact hw n h
+-  · have hrep := List.replicate_eq_append_iff.mp heq
+-    exact False.elim (endsB_no_c_suffix hend has ha hrep.2.1)
++  obtain ⟨p, q, heq⟩ := hn
++  rw [List.append_assoc] at heq
++  rcases List.append_eq_append_iff.mp heq with ⟨r, hv', hr⟩ | ⟨r, _, hw'⟩
++  · rcases List.append_eq_append_iff.mp hr with ⟨t, ht, _⟩ | ⟨t, ht, hw'⟩
++    · exact hv n ⟨p, t, by simpa [ht, List.append_assoc] using hv'.symm⟩
++    · by_cases hr0 : r = []
++      · subst r
++        exact hw n ⟨[], q, by simpa [ht] using hw'.symm⟩
++      · have hrep := List.replicate_eq_append_iff.mp ht
++        exact False.elim (endsB_no_c_suffix hend ⟨p, hv'.symm⟩ hr0 hrep.2.1)
++  · exact hw n ⟨r, q, by simpa [List.append_assoc] using hw'.symm⟩
+ 
+ /-- The article's bound: no run of c's in any reachable word is longer
+     than U (equivalently, |Ub|-1). -/
+--- a/Pcp5Lean/CapacityInvariant.lean
++++ b/Pcp5Lean/CapacityInvariant.lean
+@@ -186,7 +186,7 @@
+     Reentries N d 0 d ∧ reentryFlag d.flag d.phase = true ∧
+     liveCount d.counters = 1 ∧ mixedKeys d.counters d.phase = [6] ∧
+     restoredObjects N (mixedKeys d.counters d.phase) = counters N 0 := by
+-  have cap : initialCapacity [false] = 1 := by decide
++  have cap : initialCapacity [false] = 1 := by simp [initialCapacity]
+   simp [cap, initialData, Reentries.refl, reentryFlag, liveCount, mixedKeys,
+     restoredObjects, restoredObject, counters]
+ 
+@@ -207,7 +207,11 @@
+           (List.replicate 4 (mu N)).flatten⟩
+         ⟨Stage1.marker N false, action N rules i (reentryFlag e.flag e.phase) false ++
+           tapes N (initialKeys [false, false]) ++ counters N 4⟩ := by
+-  have cap : initialCapacity [false, false, false] = 4 := by decide
++  have cap : initialCapacity [false, false, false] = 4 := by
++    have hlo : 1 < Nat.clog 2 3 := (Nat.lt_clog_iff_pow_lt (by decide)).2 (by decide)
++    have hhi : Nat.clog 2 3 ≤ 2 := (Nat.clog_le_iff_le_pow (by decide)).2 (by decide)
++    have he : Nat.clog 2 3 = 2 := by omega
++    simp [initialCapacity, he]
+   obtain ⟨t,e,rest,hr,one,_,_,_,lower,flag,keys,run⟩ :=
+     initial_least_capacity_through_table31 N i rules false [false, false] hi hn
+   have hf : reentryFlag e.flag e.phase = true := by
+--- a/Pcp5Lean/HaltingClockwiseTrace.lean
++++ b/Pcp5Lean/HaltingClockwiseTrace.lean
+@@ -147,7 +147,7 @@
+   obtain ⟨d,hd⟩ := halting_third_enters_stage2 N hN
+   obtain ⟨e,he⟩ := halting_third_stage2_return N hN
+   obtain ⟨loop,hpos,hl⟩ := halting_inert_counter_cycle N hN
+-  exact ⟨by decide, a,b,c,d,e,loop,hpos,ha,hb,hc,hd,he,hl⟩
++  exact ⟨by simp [initialCapacity], a,b,c,d,e,loop,hpos,ha,hb,hc,hd,he,hl⟩
+ 
+ /-- Repeating the checked positive cycle yields arbitrarily many legal steps,
+     all free of the distinguished halt firing. -/
+--- a/Pcp5Lean/InterleavedCapacity.lean
++++ b/Pcp5Lean/InterleavedCapacity.lean
+@@ -24,7 +24,6 @@
+ theorem interAdvance_marker (d : InterData) :
+     (interAdvance d).phase = (if interTapeCount d % 2 = 0 then false else true) := by
+   simp only [interAdvance, interTapeCount, endPhase_parity, Bool.not_false]
+-  split <;> simp_all
+ 
+ /-- Strict capacity slack and marker memory exclude upper singleton exits. -/
+ def InterCapacityInvariant (d : InterData) : Prop :=
+--- a/Pcp5Lean/PCP5BinaryInput.lean
++++ b/Pcp5Lean/PCP5BinaryInput.lean
+@@ -65,7 +65,7 @@
+       (x : ℕ).bits.map (fun b => if b then Γ'.bit1 else Γ'.bit0) := by
+     intro x
+     cases x with
+-    | zero => rfl
++    | zero => simp [trNum]
+     | pos p => exact hp p
+   simpa [trNat, Num.to_of_nat] using hn (n : Num)
+ 
+--- a/Pcp5Lean/PCP5FiniteMacro.lean
++++ b/Pcp5Lean/PCP5FiniteMacro.lean
+@@ -93,9 +93,9 @@
+ /-- The encoded table has precisely the same termination domain from any
+ macro configuration. -/
+ theorem source_eval_dom (c : TM0Macro.Cfg Γ Λ) :
+-    (StateTransition.eval (sourceNext (source M eq ea)) (encodeCfg M eq ea c)).Dom ↔
+-      (StateTransition.eval (next M) c).Dom := by
+-  apply StateTransition.tr_eval_dom (tr := fun a b => encodeCfg M eq ea a = b) _ rfl
++    (Turing.eval (sourceNext (source M eq ea)) (encodeCfg M eq ea c)).Dom ↔
++      (Turing.eval (next M) c).Dom := by
++  apply Turing.tr_eval_dom (tr := fun a b => encodeCfg M eq ea a = b) _ rfl
+   intro a b hab
+   subst b
+   cases hn : next M a with
+--- a/Pcp5Lean/PCP5FixedSourceComputable.lean
++++ b/Pcp5Lean/PCP5FixedSourceComputable.lean
+@@ -18,9 +18,8 @@
+   have f : Primrec toBasicLetter := Primrec.dom_finite _
+   have mapped : Primrec (fun xs : List Pcp5Lean.Simulation.Letter => xs.map toBasicLetter) :=
+     Primrec.list_map Primrec.id (f.comp Primrec.snd).to₂
+-  have h := Primrec.list_take.comp
+-    (Primrec.nat_sub.comp (Primrec.list_length.comp mapped) (Primrec.const 1)) mapped
+-  exact h.of_eq (fun xs => List.dropLast_eq_take.symm)
++  have h := Primrec.list_reverse.comp (Primrec.list_tail.comp (Primrec.list_reverse.comp mapped))
++  exact h.of_eq (fun xs => by simp)
+ 
+ /-- The actual compiled tag production prefix is primitive recursive for every
+ fixed finite source machine, as a function of its source input. -/
+--- a/Pcp5Lean/PCP5SourceRunEval.lean
++++ b/Pcp5Lean/PCP5SourceRunEval.lean
+@@ -15,7 +15,7 @@
+ 
+ private theorem run_reaches {α : Type} (step : α → Option α) : ∀ n a b,
+     (Nat.iterate (fun x : Option α => x.bind step) n (some a)) = some b →
+-      StateTransition.Reaches step a b := by
++      Turing.Reaches step a b := by
+   intro n
+   induction n with
+   | zero => intro a b h; simp only [Function.iterate_zero_apply, Option.some.injEq] at h; subst b; exact Relation.ReflTransGen.refl
+@@ -29,7 +29,7 @@
+       exact Relation.ReflTransGen.head hs (ih c b h)
+ 
+ private theorem reaches_run {α : Type} (step : α → Option α) {a b : α}
+-    (reach : StateTransition.Reaches step a b) :
++    (reach : Turing.Reaches step a b) :
+     ∃ n, Nat.iterate (fun x : Option α => x.bind step) n (some a) = some b := by
+   induction reach using Relation.ReflTransGen.head_induction_on with
+   | refl => exact ⟨0, rfl⟩
+@@ -50,14 +50,14 @@
+ Mathlib's partial transition evaluation, including time-zero finality. -/
+ theorem source_halts_iff_eval_dom {m k : ℕ} (H : HaltingMachine m k)
+     (input : List (Fin (k + 1))) :
+-    sourceHalts H input ↔ (StateTransition.eval (sourceNext H) (ordinaryStart H.machine input)).Dom := by
++    sourceHalts H input ↔ (Turing.eval (sourceNext H) (ordinaryStart H.machine input)).Dom := by
+   rw [Part.dom_iff_mem]
+   constructor
+   · rintro ⟨n, d, run, halt⟩
+-    refine ⟨d, StateTransition.mem_eval.mpr ⟨?_, halt⟩⟩
++    refine ⟨d, Turing.mem_eval.mpr ⟨?_, halt⟩⟩
+     exact run_reaches (sourceNext H) n _ _ (by simpa [source_run_iter] using run)
+   · rintro ⟨d, hd⟩
+-    obtain ⟨reach, halt⟩ := StateTransition.mem_eval.mp hd
++    obtain ⟨reach, halt⟩ := Turing.mem_eval.mp hd
+     obtain ⟨n, run⟩ := reaches_run (sourceNext H) reach
+     exact ⟨n, d, by simpa [source_run_iter] using run, halt⟩
+ 
+--- a/Pcp5Lean/PCP5SourceSeedComputable.lean
++++ b/Pcp5Lean/PCP5SourceSeedComputable.lean
+@@ -54,7 +54,7 @@
+     omega
+   apply Primrec.of_graph ⟨id, Primrec.id, ?_⟩ graph
+   intro n
+-  exact Nat.clog_le_of_le_pow (Nat.le_of_lt n.lt_two_pow_self)
++  exact (Nat.clog_le_iff_le_pow (by omega)).mpr (Nat.le_of_lt n.lt_two_pow_self)
+ 
+ theorem initial_capacity_primrec : Primrec (fun xs : List Bool =>
+     Pcp5Lean.Simulation.Stage2.initialCapacity xs) := by
+--- a/Pcp5Lean/PCP5SupportedTM0.lean
++++ b/Pcp5Lean/PCP5SupportedTM0.lean
+@@ -44,7 +44,7 @@
+     (fun _ => rfl) (fun q hq => restrictState_val M S hs q hq)
+   have i := TM0.map_init pointId g input
+   have hi : (TM0.init input).q ∈ (S : Set Λ) := hs.1
+-  have d := StateTransition.tr_eval_dom h ⟨hi, rfl⟩
++  have d := Turing.tr_eval_dom h ⟨hi, rfl⟩
+   have hi' : (TM0.init input).map pointId g = TM0.init input := by
+     simpa [pointId] using i
+   rw [hi'] at d
+--- a/Pcp5Lean/PCP5TM0Macro.lean
++++ b/Pcp5Lean/PCP5TM0Macro.lean
+@@ -66,8 +66,8 @@
+ machine makes a step; a TM0 halt reaches a final macro control in one step. -/
+ theorem step_or_halt (M : TM0.Machine Γ Λ) (c : TM0.Cfg Γ Λ) :
+     match TM0.step M c with
+-    | some d => StateTransition.Reaches₁ (next M) (embed c) (embed d)
+-    | none => ∃ d, StateTransition.Reaches₁ (next M) (embed c) d ∧ next M d = none := by
++    | some d => Turing.Reaches₁ (next M) (embed c) (embed d)
++    | none => ∃ d, Turing.Reaches₁ (next M) (embed c) d ∧ next M d = none := by
+   rcases c with ⟨q, T⟩
+   cases h : M q T.head with
+   | none =>
+@@ -97,7 +97,7 @@
+ controls cannot halt. This gives correctness in both directions, not only a
+ forward simulation. -/
+ theorem total_respects (M : TM0.Machine Γ Λ) :
+-    StateTransition.Respects (totalStep M) (next M)
++    Turing.Respects (totalStep M) (next M)
+       (fun c d => match c with
+         | some c => d = embed c
+         | none => d.q = .terminal) := by
+@@ -131,21 +131,21 @@
+ 
+ /-- Adding a single explicit terminal step preserves the halting domain. -/
+ theorem total_eval_dom (M : TM0.Machine Γ Λ) (c : TM0.Cfg Γ Λ) :
+-    (StateTransition.eval (totalStep M) (some c)).Dom ↔
+-      (StateTransition.eval (TM0.step M) c).Dom := by
++    (Turing.eval (totalStep M) (some c)).Dom ↔
++      (Turing.eval (TM0.step M) c).Dom := by
+   constructor
+   · intro h
+-    let z := (StateTransition.eval (totalStep M) (some c)).get h
+-    have hz : z ∈ StateTransition.eval (totalStep M) (some c) := ⟨h, rfl⟩
+-    have term := (StateTransition.mem_eval.mp hz).2
++    let z := (Turing.eval (totalStep M) (some c)).get h
++    have hz : z ∈ Turing.eval (totalStep M) (some c) := ⟨h, rfl⟩
++    have term := (Turing.mem_eval.mp hz).2
+     have zeq : z = none := by
+       cases eq : z with
+       | none => rfl
+       | some d => rw [eq] at term; simp [totalStep] at term
+-    have reach : StateTransition.Reaches (totalStep M) (some c) none := by
+-      simpa [zeq] using (StateTransition.mem_eval.mp hz).1
+-    have aux : ∀ a, StateTransition.Reaches (totalStep M) a none →
+-        ∀ d, a = some d → (StateTransition.eval (TM0.step M) d).Dom := by
++    have reach : Turing.Reaches (totalStep M) (some c) none := by
++      simpa [zeq] using (Turing.mem_eval.mp hz).1
++    have aux : ∀ a, Turing.Reaches (totalStep M) a none →
++        ∀ d, a = some d → (Turing.eval (TM0.step M) d).Dom := by
+       intro a r
+       induction r using Relation.ReflTransGen.head_induction_on with
+       | refl => intro d e; contradiction
+@@ -153,34 +153,34 @@
+         intro d eq
+         rw [eq] at hab
+         cases hd : TM0.step M d with
+-        | none => exact Part.dom_iff_mem.mpr ⟨d, StateTransition.mem_eval.mpr ⟨Relation.ReflTransGen.refl, hd⟩⟩
++        | none => exact Part.dom_iff_mem.mpr ⟨d, Turing.mem_eval.mpr ⟨Relation.ReflTransGen.refl, hd⟩⟩
+         | some e =>
+           have he := ih e (by simpa [totalStep, hd] using hab.symm)
+-          let z := (StateTransition.eval (TM0.step M) e).get he
+-          have hz : z ∈ StateTransition.eval (TM0.step M) e := ⟨he, rfl⟩
+-          exact Part.dom_iff_mem.mpr ⟨z, StateTransition.mem_eval.mpr
+-            ⟨Relation.ReflTransGen.head hd (StateTransition.mem_eval.mp hz).1,
+-              (StateTransition.mem_eval.mp hz).2⟩⟩
++          let z := (Turing.eval (TM0.step M) e).get he
++          have hz : z ∈ Turing.eval (TM0.step M) e := ⟨he, rfl⟩
++          exact Part.dom_iff_mem.mpr ⟨z, Turing.mem_eval.mpr
++            ⟨Relation.ReflTransGen.head hd (Turing.mem_eval.mp hz).1,
++              (Turing.mem_eval.mp hz).2⟩⟩
+     exact aux _ reach c rfl
+   · intro h
+-    let z := (StateTransition.eval (TM0.step M) c).get h
+-    have hz : z ∈ StateTransition.eval (TM0.step M) c := ⟨h, rfl⟩
+-    obtain ⟨reach, term⟩ := StateTransition.mem_eval.mp hz
+-    have lift_gen : ∀ {a b : TM0.Cfg Γ Λ}, StateTransition.Reaches (TM0.step M) a b →
+-        StateTransition.Reaches (totalStep M) (some a) (some b) := by
++    let z := (Turing.eval (TM0.step M) c).get h
++    have hz : z ∈ Turing.eval (TM0.step M) c := ⟨h, rfl⟩
++    obtain ⟨reach, term⟩ := Turing.mem_eval.mp hz
++    have lift_gen : ∀ {a b : TM0.Cfg Γ Λ}, Turing.Reaches (TM0.step M) a b →
++        Turing.Reaches (totalStep M) (some a) (some b) := by
+       intro a b r
+       induction r with
+       | refl => exact Relation.ReflTransGen.refl
+       | tail r step ih => exact ih.tail (by simpa [totalStep] using congrArg some step)
+     have lift := lift_gen reach
+-    exact Part.dom_iff_mem.mpr ⟨none, StateTransition.mem_eval.mpr
++    exact Part.dom_iff_mem.mpr ⟨none, Turing.mem_eval.mpr
+       ⟨lift.tail (by simp [totalStep, term]), rfl⟩⟩
+ 
+ /-- The simultaneous macro machine and the original TM0 have exactly the
+ same halting domain for every initial configuration. -/
+ theorem eval_dom_iff (M : TM0.Machine Γ Λ) (c : TM0.Cfg Γ Λ) :
+-    (StateTransition.eval (next M) (embed c)).Dom ↔
+-      (StateTransition.eval (TM0.step M) c).Dom :=
+-  (StateTransition.tr_eval_dom (total_respects M) rfl).trans (total_eval_dom M c)
++    (Turing.eval (next M) (embed c)).Dom ↔
++      (Turing.eval (TM0.step M) c).Dom :=
++  (Turing.tr_eval_dom (total_respects M) rfl).trans (total_eval_dom M c)
+ 
+ end Pcp5Lean.PCP5Problem.TM0Macro
+--- a/Pcp5Lean/PCP5TrackComputable.lean
++++ b/Pcp5Lean/PCP5TrackComputable.lean
+@@ -16,6 +16,13 @@
+ private instance : Finite Pcp5Lean.Simulation.Letter :=
+   Finite.of_injective simLetterEquiv simLetterEquiv.injective
+ 
++private theorem find?_getElem?_findIdx {α : Type} (xs : List α) (p : α → Bool) :
++    xs.find? p = xs[xs.findIdx p]? := by
++  induction xs with
++  | nil => rfl
++  | cons a xs ih =>
++    cases h : p a <;> simp [h, List.findIdx_cons, ih]
++
+ /-- All ordinary, padding and exceptional track positions can be looked up
+ primitive-recursively when the cyclic program is fixed. -/
+ theorem fixed_find_assignment_primrec (p : ℕ) : Primrec (findAssignment p) := by
+@@ -35,7 +42,7 @@
+   have h := Primrec.list_getElem?.comp (Primrec.const xs) idx
+   apply h.of_eq
+   intro j
+-  exact (List.find?_eq_getElem?_findIdx).symm
++  exact (find?_getElem?_findIdx _ _).symm
+ 
+ /-- Construction of each short ordinary input encoding is primitive recursive. -/
+ theorem short_bits_primrec : Primrec shortBits := by
+@@ -77,7 +84,8 @@
+     fixed_ordinary_read_primrec p
+   have eq : PrimrecPred (fun x : α => x.2.1 = 0) :=
+     Primrec.eq.comp (Primrec.fst.comp Primrec.snd) (Primrec.const 0)
+-  exact Primrec.ite eq (Primrec.list_drop.comp (Primrec.const 1) read) read
++  simpa only [ordinaryRow, List.drop_one] using
++    Primrec.ite eq (Primrec.list_tail.comp read) read
+ 
+ theorem fixed_input_row_primrec (p : ℕ) :
+     Primrec (fun x : ℕ × List Bool => inputRow p x.1 x.2) := by
+--- a/Pcp5Lean/PCP5UniversalTM2.lean
++++ b/Pcp5Lean/PCP5UniversalTM2.lean
+@@ -1,5 +1,5 @@
+ import Pcp5Lean.PCP5FixedSourceComputable
+-import Mathlib.Computability.TuringMachine.ToPartrec
++import Mathlib.Computability.TMToPartrec
+ 
+ /-! A fixed Mathlib stack machine whose input is a code number. This is not yet
+ an ordinary source machine: TM2-to-TM0 and simultaneous-step recoding remain. -/
+@@ -31,7 +31,7 @@
+ an encoded code number, has precisely the desired halting domain. -/
+ theorem exists_universal_tm2 :
+     ∃ c : Turing.ToPartrec.Code, ∀ x : Code,
+-      (StateTransition.eval (Turing.TM2.step Turing.PartrecToTM2.tr)
++      (Turing.eval (Turing.TM2.step Turing.PartrecToTM2.tr)
+         (Turing.PartrecToTM2.init c [Encodable.encode x])).Dom ↔
+       (Nat.Partrec.Code.eval x 0).Dom := by
+   obtain ⟨c, hc⟩ := exists_universal_list_program
+@@ -57,9 +57,8 @@
+     ⟨Turing.PartrecToTM2.trNormal c Turing.PartrecToTM2.Cont'.halt⟩
+   intro x
+   rw [Turing.TM1to0.tr_eval]
+-  set_option backward.isDefEq.respectTransparency false in
+-    rw [Turing.TM2to1.tr_eval_dom]
+-  change (StateTransition.eval (Turing.TM2.step Turing.PartrecToTM2.tr)
++  erw [Turing.TM2to1.tr_eval_dom]
++  change (Turing.eval (Turing.TM2.step Turing.PartrecToTM2.tr)
+     (Turing.TM2.init Turing.PartrecToTM2.K'.main
+       (Turing.PartrecToTM2.trList [Encodable.encode x]))).Dom ↔ _
+   have init_eq : Turing.TM2.init Turing.PartrecToTM2.K'.main
+--- a/Pcp5Lean/RepairedResidual.lean
++++ b/Pcp5Lean/RepairedResidual.lean
+@@ -108,6 +108,7 @@
+     have hmod : (k-n) % z = h.val := by
+       have heq0 : (h.val+1+k) % (2*z) = h.val := by simpa only [hinc, hp] using heq
+       have heq' := congrArg (fun a : ℕ => a % z) heq0
++      change (h.val+1+k) % (2*z) % z = h.val % z at heq'
+       rw [Nat.mod_mod_of_dvd _ (by exact dvd_mul_left z 2 : z ∣ 2*z),
+         Nat.mod_eq_of_lt hhhi] at heq'
+       have heq2 : h.val+1+k = 2*z+(k-n) := by dsimp [n]; omega
+--- a/Pcp5Lean/RotatedRestoration.lean
++++ b/Pcp5Lean/RotatedRestoration.lean
+@@ -82,7 +82,7 @@
+     mixedKeys [true] true = [6] ∧
+     restoredObjects N (mixedKeys [true] true) = [] ∧
+     restoredObjects N (mixedKeys [true] true) ≠ counters N 1 := by
+-  refine ⟨by decide, rfl, rfl, ?_⟩
++  refine ⟨by simp [initialCapacity], rfl, rfl, ?_⟩
+   simp [restoredObjects, restoredObject, mixedKeys, counters, mu, word, spike, z, nwZ]
+ 
+ /-- The marker after the first even-counter pass is controlled by the full
+--- a/Pcp5Lean/RotatedTrace.lean
++++ b/Pcp5Lean/RotatedTrace.lean
+@@ -145,7 +145,7 @@
+   obtain ⟨d,hd⟩ := third_enters_stage2 N hN
+   obtain ⟨e,he⟩ := third_stage2_return N hN
+   obtain ⟨loop,hpos,hl⟩ := inert_counter_cycle N hN
+-  exact ⟨by decide, a,b,c,d,e,loop,hpos,ha,hb,hc,hd,he,hl⟩
++  exact ⟨by simp [initialCapacity], a,b,c,d,e,loop,hpos,ha,hb,hc,hd,he,hl⟩
+ 
+ /-- Repeating the checked positive cycle yields arbitrarily many legal steps,
+     all free of the distinguished halt firing. -/
+--- a/Pcp5Lean/Section2BinaryDecoder.lean
++++ b/Pcp5Lean/Section2BinaryDecoder.lean
+@@ -1,4 +1,6 @@
+-import Mathlib
++import Mathlib.Tactic
++import Mathlib.Data.Fintype.Card
++import Mathlib.Data.Fin.Basic
+ 
+ /-!
+ An explicit component for a possible Section 2 binary recoding.  The source
+@@ -77,7 +79,9 @@
+ theorem fold_zeros {n : ℕ} (k : ℕ) (s : Control n) :
+     (List.replicate k false).foldl update s = (s.1 + Fin.ofNat (n + 1) k, s.2) := by
+   induction k generalizing s with
+-  | zero => simp
++  | zero =>
++    change s = (s.1 + 0, s.2)
++    simp
+   | succ k ih =>
+     simp only [List.replicate_succ, List.foldl_cons, update, Bool.false_eq_true,
+       ↓reduceIte, ih]
+@@ -116,6 +120,7 @@
+ theorem code_injective {n : ℕ} : Function.Injective (@code n) := by
+   intro a b hab
+   have h := congrArg (fun w => run (n + 1) (((0, none) : Control n), w)) hab
++  change run (n + 1) ((0, none), code a) = run (n + 1) ((0, none), code b) at h
+   have ha := decode_block a []
+   have hb := decode_block b []
+   simp only [List.append_nil, List.nil_append] at ha hb
+--- a/Pcp5Lean/Section2BinaryWrites.lean
++++ b/Pcp5Lean/Section2BinaryWrites.lean
+@@ -247,7 +247,7 @@
+ 
+ theorem take_one_at (l : List Bool) (i : ℕ) (h : i < l.length) :
+     l.take (i + 1) = l.take i ++ [l.getD i false] := by
+-  rw [List.take_add_one, List.getElem?_eq_getElem h, List.getD_eq_getElem _ _ h]
++  rw [List.take_add_one, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
+   rfl
+ 
+ theorem take_two_at (l : List Bool) (i : ℕ) (h : i + 1 < l.length) :
+--- a/Pcp5Lean/Section2Initialization.lean
++++ b/Pcp5Lean/Section2Initialization.lean
+@@ -1,5 +1,5 @@
+ import Pcp5Lean.Section2Controller
+-import Mathlib.Computability.TuringMachine.PostTuringMachine
++import Mathlib.Computability.PostTuringMachine
+ 
+ /-! Effective initialization for the repeatable binary clockwise controller.
+ The source machine uses simultaneous write-and-move rules on Mathlib's
+--- a/Pcp5Lean/Section2StructuralNumbered.lean
++++ b/Pcp5Lean/Section2StructuralNumbered.lean
+@@ -81,7 +81,7 @@
+       unfold rowSpec
+       rw [Fin.cases_succ, Fin.lastCases_last]
+     · have hn : i.val ≠ count m k := by have := i.isLt; omega
+-      simp [row, rowSpec, Fin.val_succ, Fin.val_castSucc, hn]
++      simp [row, rowSpec, Fin.val_succ, Fin.coe_castSucc, hn]
+ 
+ 
+ def start {m k : ℕ} (H : HaltingMachine m k) (input : List (Fin (k + 1))) : Number m k × List Bool :=
+@@ -391,7 +391,7 @@
+   List.ofFn (fun q => (row H q false, row H q true))
+ 
+ @[simp] theorem serialize_length {m k : ℕ} (H : HaltingMachine m k) :
+-    (serialize H).length = count m k + 2 := by simp [serialize]
++    (serialize H).length = count m k + 2 := by simp only [serialize, List.length_ofFn]
+ 
+ theorem serialize_get {m k : ℕ} (H : HaltingMachine m k) (q : Number m k) :
+     (serialize H)[q.val]'(by rw [serialize_length]; exact q.isLt) = (row H q false, row H q true) := by
+--- a/Pcp5Lean/Simulation.lean
++++ b/Pcp5Lean/Simulation.lean
+@@ -1,4 +1,5 @@
+-import Mathlib
++import Mathlib.Tactic
++import Mathlib.Data.List.Basic
+ 
+ /-!
+ Independent infrastructure for Sections 2 and 3.1 of the source article.
+@@ -838,6 +839,7 @@
+       have heq0 : (h.val + 1 + k) % (2 * z) = h.val := by
+         simpa only [hinc, hp] using heq
+       have heq' := congrArg (fun a : ℕ => a % z) heq0
++      change (h.val + 1 + k) % (2 * z) % z = h.val % z at heq'
+       rw [Nat.mod_mod_of_dvd _ (by exact dvd_mul_left z 2 : z ∣ 2 * z),
+         Nat.mod_eq_of_lt hhhi] at heq'
+       have hkform : h.val + 1 + k = 2 * z + (k - n) := by omega
+--- a/Pcp5Lean/Stage12General.lean
++++ b/Pcp5Lean/Stage12General.lean
+@@ -408,7 +408,7 @@
+       ∀ n, input.length ≤ 2 ^ n → initialCapacity input ≤ 2 ^ n := by
+   refine ⟨Nat.le_pow_clog (by omega) _, Nat.pow_pos (by omega), ?_⟩
+   intro n hn
+-  exact Nat.pow_le_pow_right (by omega) (Nat.clog_le_of_le_pow hn)
++  exact Nat.pow_le_pow_right (by omega) ((Nat.clog_le_iff_le_pow (by omega)).mpr hn)
+ 
+ theorem actual_initial_stage3 (N i : ℕ) (input : List Bool)
+     (hi : 1 ≤ i ∧ i ≤ N) (hn : i ≠ N) :
+--- a/Pcp5Lean/StructuralFifo.lean
++++ b/Pcp5Lean/StructuralFifo.lean
+@@ -180,7 +180,12 @@
+     simp [words, List.flatMap_append, ← words_cells, ← words_counters]
+   have bb : bits (tail.map Object.cell ++
+       List.replicate (initialCapacity (head :: tail)) Object.counter) = tail := by
+-    simp [bits, List.filterMap_append]
++    rw [show bits (tail.map Object.cell ++
++      List.replicate (initialCapacity (head :: tail)) Object.counter) =
++      bits (tail.map Object.cell) ++
++        bits (List.replicate (initialCapacity (head :: tail)) Object.counter) from
++      List.filterMap_append]
++    simp
+   refine ⟨rfl, ?_, ?_, ?_, by simp, spec.2.1, ?_, ?_⟩
+   · simpa [words, word, List.append_assoc] using congrArg
+       (fun x => symbol (N m k) a ++ state1 (N m k) (number q) false ++ x) wb.symm
+@@ -308,7 +313,12 @@
+       simpa [bs, as, List.map_append, List.append_assoc] using
+         count_cells_counters (before.map keySymbol ++ after.map keySymbol) capacity
+     have ba : bits as = after.map keySymbol := by
+-      simp [as, bits, List.filterMap_append]
++      change bits ((after.map keySymbol).map Object.cell ++
++        List.replicate capacity Object.counter) = _
++      rw [show bits ((after.map keySymbol).map Object.cell ++
++        List.replicate capacity Object.counter) = bits ((after.map keySymbol).map Object.cell) ++
++          bits (List.replicate capacity Object.counter) from List.filterMap_append]
++      simp only [bits_cells, bits_counters, List.append_nil]
+     have bb : bits bs = before.map keySymbol := by
+       exact bits_cells (before.map keySymbol)
+     have low : (bits as ++ bits bs).length + 1 ≤ capacity := by
+--- a/Pcp5Lean/StructuralReachabilityProgress.lean
++++ b/Pcp5Lean/StructuralReachabilityProgress.lean
+@@ -55,7 +55,11 @@
+   have dc : (data y).counters.length = y.capacity := by
+     simp [data, Pcp5Lean.Simulation.Stage32.freshInter]
+   rw [dc, tape] at least
+-  have hcalc : Pcp5Lean.Simulation.Stage2.initialCapacity (List.replicate 15 false) = 16 := by decide
++  have hcalc : Pcp5Lean.Simulation.Stage2.initialCapacity (List.replicate 15 false) = 16 := by
++    have hlo : 3 < Nat.clog 2 15 := (Nat.lt_clog_iff_pow_lt (by decide)).2 (by decide)
++    have hhi : Nat.clog 2 15 ≤ 4 := (Nat.clog_le_iff_le_pow (by decide)).2 (by decide)
++    have he : Nat.clog 2 15 = 4 := by omega
++    simp [Pcp5Lean.Simulation.Stage2.initialCapacity, he]
+   have cap : y.capacity = 16 := least.trans hcalc
+   refine ⟨y, ?_, left, right, state, cap⟩
+   simpa using reach_steps H [0] Reachable.seed steps
+--- a/Pcp5Lean/StructuralWrapExample.lean
++++ b/Pcp5Lean/StructuralWrapExample.lean
+@@ -98,7 +98,11 @@
+   have cap : y.capacity = 16 := by
+     have dc : (data y).counters.length = y.capacity := by simp [data, freshInter]
+     rw [dc, tape] at least
+-    have hcalc : initialCapacity (List.replicate 15 false) = 16 := by decide
++    have hcalc : initialCapacity (List.replicate 15 false) = 16 := by
++      have hlo : 3 < Nat.clog 2 15 := (Nat.lt_clog_iff_pow_lt (by decide)).2 (by decide)
++      have hhi : Nat.clog 2 15 ≤ 4 := (Nat.clog_le_iff_le_pow (by decide)).2 (by decide)
++      have he : Nat.clog 2 15 = 4 := by omega
++      simp [initialCapacity, he]
+     exact least.trans hcalc
+   exact ⟨y, left, right, state, cap, tape, good, reached⟩
