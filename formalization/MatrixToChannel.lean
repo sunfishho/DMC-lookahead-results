@@ -237,7 +237,13 @@ theorem rawChannelMatrix_apply (P : SourceMatrices) (ξ : PfaVector) (i : Fin 2)
     (j s : State) :
     rawChannelMatrix P ξ i j s = encodeVector
       (insertStart (P i) ξ (decodeVector (projectVector (fun t => if t = s then 1 else 0)))) j := by
-  simp [rawChannelMatrix, LinearMap.toMatrix'_apply, advanceLinear_apply]
+  have h : (Pi.single s (1 : ℚ) : State → ℚ) = fun t => if t = s then 1 else 0 := by
+    funext t
+    by_cases ht : t = s
+    · subst t
+      simp
+    · simp [Pi.single, Function.update, ht, Ne.symm ht]
+  simp [rawChannelMatrix, LinearMap.toMatrix'_apply, advanceLinear_apply, h]
 
 theorem rawChannelMatrix_mulVec (P : SourceMatrices) (ξ : PfaVector) (i : Fin 2)
     (w : ChannelVector) :

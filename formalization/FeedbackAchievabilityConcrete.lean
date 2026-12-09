@@ -13,6 +13,8 @@ open scoped BigOperators
 
 noncomputable section
 
+set_option maxRecDepth 2048
+
 def representedBelief (a : Option ValidBelief) : Belief :=
   (a.getD initialBelief).val
 
@@ -68,9 +70,8 @@ theorem profitablePolicy_law (B : Matrices) (hB : MatrixConditions B) {n : ℕ}
      (stoppedHonest B hB) (some initialBelief) representedTable
      (fun a s => (representedBelief a s : ℝ)) rfl ?_ ?_ w).1
   · intro a y
-    simpa only [markovJoint_cast, ← Rat.cast_sum] using stopped_probability B hB a y
+    simpa only [markovJoint_cast, ← Rat.cast_sum, outputMass] using stopped_probability B hB a y
   · intro a y t
-    dsimp only
     rw [stopped_next B hB a y]
     simp only [markovJoint_cast, posterior, outputMass, Rat.cast_div, Rat.cast_sum]
 
@@ -186,7 +187,7 @@ theorem profitable_closed_policy (B : Matrices) (hB : MatrixConditions B)
   have hqD : finiteKL q reference = Real.log 2 * baselineRate :=
     baseline_divergence_nats uniform_isBelief true
   rw [hqD, Nat.cast_add, Nat.cast_one, add_mul, one_mul]
-  exact add_lt_add_right hP _
+  exact add_lt_add_of_lt_of_le hP le_rfl
 
 end
 end FeedbackGain.Achievability

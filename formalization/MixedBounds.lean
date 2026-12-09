@@ -2,6 +2,8 @@ import Posterior
 import BoundsAnalysis
 import BoundsKL
 
+set_option maxRecDepth 6000
+
 /-! Quantitative loss for input tables mixing the three input types. -/
 
 namespace FeedbackGain

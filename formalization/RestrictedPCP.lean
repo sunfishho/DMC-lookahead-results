@@ -46,7 +46,8 @@ theorem closing_iff_solvable (tiles : Fin 5 → Domino) :
     exact (match_reverse _).2 hw
   · rintro ⟨w, hw⟩
     refine ⟨w.reverse, (match_reverse _).1 ?_⟩
-    simpa [h] using hw
+    rw [h, List.reverse_reverse]
+    exact hw
 
 theorem reverseDomino_primrec : Primrec reverseDomino :=
   (Primrec.list_reverse.comp Primrec.fst).pair (Primrec.list_reverse.comp Primrec.snd)

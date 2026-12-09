@@ -135,7 +135,8 @@ theorem operationalBelief_isBelief (B : Matrices) (hB : MatrixConditions B) {n :
     exact_mod_cast hp
   · have hp := frontBelief_sum (operationalChannel B hB) (operationalChannel_fullSupport B hB) P y
     apply Rat.cast_injective (α := ℝ)
-    simpa only [Rat.cast_sum, Rat.cast_one, RationalStateChannel.cast_frontBelief] using hp
+    simpa only [Rat.cast_sum, Rat.cast_one, RationalStateChannel.cast_frontBelief,
+      operationalChannel] using hp
 
 def channelInputTable (B : Matrices) (hB : MatrixConditions B) {n : ℕ}
     (P : Policy State Input Output (n+1)) (y : Word Output n) : StochasticTable :=
@@ -156,7 +157,7 @@ theorem channelInputTable_sum (B : Matrices) (hB : MatrixConditions B) {n : ℕ}
     P.dropLast y j.1
   have hx := conditionalInput_sum (operationalChannel B hB) P y j.1 j.2 hmass.ne'
   apply Rat.cast_injective (α := ℝ)
-  simpa only [Rat.cast_sum, Rat.cast_one, channelInputTable,
+  simpa only [Rat.cast_sum, Rat.cast_one, channelInputTable, operationalChannel,
     RationalStateChannel.cast_conditionalInput] using hx
 
 theorem channelInputTable_of_lastInput (B : Matrices) (hB : MatrixConditions B) {n : ℕ}
@@ -167,7 +168,7 @@ theorem channelInputTable_of_lastInput (B : Matrices) (hB : MatrixConditions B) 
     (operationalChannel_fullSupport B hB) (operationalChannel_prior_pos B hB)
     P.dropLast y j.1
   apply Rat.cast_injective (α := ℝ)
-  simpa only [apply_ite Rat.cast, Rat.cast_one, Rat.cast_zero, channelInputTable,
+  simpa only [apply_ite Rat.cast, Rat.cast_one, Rat.cast_zero, channelInputTable, operationalChannel,
     RationalStateChannel.cast_conditionalInput] using
     conditionalInput_of_lastInput (operationalChannel B hB) P y j.1 j.2 x (f j.1 j.2)
       hmass.ne' (fun w => h w j.1 j.2)

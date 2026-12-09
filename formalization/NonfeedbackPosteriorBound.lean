@@ -3,6 +3,8 @@ import BoundsAnalysis
 import BoundsKL
 import MixedBounds
 
+set_option maxRecDepth 6000
+
 /-! Potential estimates after revealing the current state to the decoder
 in the nonfeedback converse. -/
 

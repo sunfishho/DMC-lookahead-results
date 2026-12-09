@@ -1,0 +1,88 @@
+diff -ur a/Pcp5Lean/Basic.lean b/Pcp5Lean/Basic.lean
+--- a/Pcp5Lean/Basic.lean	2026-12-03 01:46:12
++++ b/Pcp5Lean/Basic.lean	2026-12-08 21:32:39
+@@ -1,4 +1,5 @@
+-import Mathlib
++import Mathlib.Tactic
++import Mathlib.Data.List.Basic
+ 
+ /-!
+ A formalization of the terminal invariant and both directions of the
+diff -ur a/Pcp5Lean/CapacityInvariant.lean b/Pcp5Lean/CapacityInvariant.lean
+--- a/Pcp5Lean/CapacityInvariant.lean	2026-12-03 01:46:12
++++ b/Pcp5Lean/CapacityInvariant.lean	2026-12-08 21:38:40
+@@ -23,7 +23,7 @@
+     by_cases h : input.length = 1
+     · simp [initialCapacity, h]
+     · have hn : 1 < input.length := by omega
+-      have hl := Nat.pow_pred_clog_lt_self (b := 2) (by omega) hn
++      have hl := Nat.pow_pred_clog_lt_self 2 hn
+       have hc : 0 < Nat.clog 2 input.length := by
+         have := Nat.clog_le_iff_le_pow (b := 2) (by omega) (x := input.length) (y := 0)
+         simp at this
+diff -ur a/Pcp5Lean/InterleavedReentries.lean b/Pcp5Lean/InterleavedReentries.lean
+--- a/Pcp5Lean/InterleavedReentries.lean	2026-12-03 01:46:12
++++ b/Pcp5Lean/InterleavedReentries.lean	2026-12-08 21:36:20
+@@ -66,7 +66,7 @@
+         liveCount e.counters % 2 ≠ 0 := by
+     intro n
+     induction n using Nat.strong_induction_on with
+-    | h n ih =>
++    | ind n ih =>
+       intro d hc hp
+       by_cases ho : liveCount d.counters % 2 ≠ 0
+       · exact ⟨0, d, InterReentries.refl d, by omega, ho⟩
+diff -ur a/Pcp5Lean/Section2BinaryDecoder.lean b/Pcp5Lean/Section2BinaryDecoder.lean
+--- a/Pcp5Lean/Section2BinaryDecoder.lean	2026-12-03 01:46:12
++++ b/Pcp5Lean/Section2BinaryDecoder.lean	2026-12-08 21:32:39
+@@ -1,4 +1,6 @@
+-import Mathlib
++import Mathlib.Tactic
++import Mathlib.Data.Fintype.Card
++import Mathlib.Data.Fin.Basic
+ 
+ /-!
+ An explicit component for a possible Section 2 binary recoding.  The source
+diff -ur a/Pcp5Lean/Section2BinaryWrites.lean b/Pcp5Lean/Section2BinaryWrites.lean
+--- a/Pcp5Lean/Section2BinaryWrites.lean	2026-12-03 01:46:12
++++ b/Pcp5Lean/Section2BinaryWrites.lean	2026-12-08 21:35:58
+@@ -247,7 +247,7 @@
+ 
+ theorem take_one_at (l : List Bool) (i : ℕ) (h : i < l.length) :
+     l.take (i + 1) = l.take i ++ [l.getD i false] := by
+-  rw [List.take_add_one, List.getElem?_eq_getElem h, List.getD_eq_getElem _ _ h]
++  rw [List.take_add_one, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
+   rfl
+ 
+ theorem take_two_at (l : List Bool) (i : ℕ) (h : i + 1 < l.length) :
+diff -ur a/Pcp5Lean/Simulation.lean b/Pcp5Lean/Simulation.lean
+--- a/Pcp5Lean/Simulation.lean	2026-12-03 01:46:12
++++ b/Pcp5Lean/Simulation.lean	2026-12-08 21:36:20
+@@ -1,4 +1,5 @@
+-import Mathlib
++import Mathlib.Tactic
++import Mathlib.Data.List.Basic
+ 
+ /-!
+ Independent infrastructure for Sections 2 and 3.1 of the source article.
+@@ -233,7 +234,7 @@
+     ∃ steps last, TagRun β prod steps (List.replicate n b) last ∧
+       last.length < β := by
+   induction n using Nat.strong_induction_on with
+-  | h n ih =>
++  | ind n ih =>
+     by_cases hshort : n < β
+     · exact ⟨0, List.replicate n b, TagRun.zero _, by simpa⟩
+     · have hn : β ≤ n := by omega
+diff -ur a/Pcp5Lean/Stage12General.lean b/Pcp5Lean/Stage12General.lean
+--- a/Pcp5Lean/Stage12General.lean	2026-12-03 01:46:12
++++ b/Pcp5Lean/Stage12General.lean	2026-12-08 21:36:20
+@@ -286,7 +286,7 @@
+       ∃ t e, Reentries N d t e ∧ 0 < liveCount e.counters ∧ liveCount e.counters % 2 ≠ 0 := by
+     intro n
+     induction n using Nat.strong_induction_on with
+-    | h n ih =>
++    | ind n ih =>
+       intro d hc hp
+       by_cases ho : liveCount d.counters % 2 ≠ 0
+       · exact ⟨0, d, Reentries.refl d, by omega, ho⟩

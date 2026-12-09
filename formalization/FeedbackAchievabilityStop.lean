@@ -69,8 +69,10 @@ theorem stopped_potential_bound (φ : X → ℝ) (D : ℝ) (hφ : ∀ x, keep x 
   | none => exact le_rfl
   | some x =>
     by_cases h : keep x
-    · simpa only [choose, active, if_pos h] using hφ x h
-    · simp only [choose, active, if_neg h, le_refl]
+    · rw [if_pos (show active keep (some x) from h)]
+      simpa only [choose, if_pos h] using hφ x h
+    · rw [if_neg (show ¬ active keep (some x) from h)]
+      simp only [choose, if_neg h, le_refl]
 
 theorem stopped_survival_bound (kill : Y) (ρ : ℝ)
     (hkill : ∀ x, keep x → ¬ keep (honest.next x kill))
@@ -82,7 +84,8 @@ theorem stopped_survival_bound (kill : Y) (ρ : ℝ)
   | none => simp [Process.average, stopped, choose, active]
   | some x =>
     by_cases hx : keep x
-    · simp only [Process.average, stopped, choose, active, if_pos hx]
+    · rw [if_pos (show active keep (some x) from hx)]
+      simp only [Process.average, stopped, choose, active, if_pos hx]
       calc
         _ ≤ ∑ y ∈ univ.erase kill, honest.probability x y := by
           rw [← sum_erase_add _ _ (mem_univ kill)]

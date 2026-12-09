@@ -19,6 +19,7 @@ theorem honest_readout_joint (hp : IsBelief p) (t : State) :
     joint B p honest 2 t =
       (3/2 + eps * mean p + eps^3 * resetVector t/8 +
         eps^4 * stateLabel t * (1/21 - p 9))/84 := by
+  change posteriorNumerator B p 2 t = _
   simpa [mean, resetVector, mul_comm] using readout_posteriorNumerator B p hp.mass t
 
 theorem honest_four_joint (hp : IsBelief p) (t : State) :

@@ -113,10 +113,12 @@ theorem processPolicy_matches {I : Type} (W : StateChannel S I Y) (hW : W.fullSu
   induction n with
   | zero =>
     constructor
-    · letI : Unique (Operational.Word Y 0) :=
-        ⟨⟨w⟩, fun _ => Subsingleton.elim _ _⟩
-      simpa [Process.pathLaw, Process.weight] using
-        policyOutputMass_sum W (processPolicy P x f 0)
+    · have hmass := policyOutputMass_sum W (processPolicy P x f 0)
+      rw [show (Finset.univ : Finset (Operational.Word Y 0)) = {w} by
+        ext v
+        simpa only [Finset.mem_univ, Finset.mem_singleton, true_iff] using
+          (Subsingleton.elim v w), Finset.sum_singleton] at hmass
+      simpa [Process.pathLaw, Process.weight] using hmass
     · simpa only [List.ofFn_zero, Process.endpoint, hinit] using
         frontBelief_zero W (processPolicy P x f 0) w
   | succ n ih =>

@@ -1,5 +1,5 @@
 import RotePadding
-import Mathlib.Computability.Primrec
+import Mathlib.Computability.Primrec.List
 
 /-! The two-coordinate padding uses only fixed finite sums and rational
 arithmetic. The lemmas take the arithmetic's primitive recursiveness as

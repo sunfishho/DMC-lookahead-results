@@ -55,8 +55,11 @@ theorem blockPolicy_output {n k : ℕ} (W : StateChannel S X Y) (z : S)
       DMC.wordKernel (blockKernel W P) e y := by
   induction k with
   | zero =>
+    letI : Unique (Word Y (n * 0)) := by
+      simpa only [Nat.mul_zero] using (inferInstance : Unique (Word Y 0))
     have hmass := policyOutputMass_sum W (blockPolicy P e)
-    simpa [DMC.wordKernel, Finset.univ_unique, default] using hmass
+    rw [Subsingleton.elim (blockWords Y n 0 y) default]
+    simpa [DMC.wordKernel, Finset.univ_unique] using hmass
   | succ k ih =>
     rw [blockWords_succ, blockPolicy, policyOutputMass_concat W _ _ (blockPolicy_closed P hP _) z,
       ih]

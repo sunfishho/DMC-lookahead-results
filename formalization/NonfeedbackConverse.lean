@@ -267,6 +267,7 @@ private theorem nf_mixed_table_bound {B : Matrices} (hB : MatrixConditions B)
   unfold outputDivergence
   linarith only [hd, he, hlo, hn, baseF_le_baselineRate]
 
+set_option maxRecDepth 6000 in
 private theorem nf_integer_table_bound {B : Matrices} (hB : MatrixConditions B)
     {p : Belief} (hp : IsBelief p) (J : Table) :
     outputDivergence B p (fun s t => .inr (J s t)) +

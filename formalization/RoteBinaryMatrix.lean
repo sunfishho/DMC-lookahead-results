@@ -1,5 +1,5 @@
 import BinaryAlphabet
-import Mathlib.Computability.Primrec
+import Mathlib.Computability.Primrec.List
 import Mathlib.Logic.Equiv.Fin.Basic
 
 /-! The two signed matrices realizing the binary block action in Rote §3.1.

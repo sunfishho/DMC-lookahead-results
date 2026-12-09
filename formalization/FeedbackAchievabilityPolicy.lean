@@ -69,6 +69,7 @@ theorem honest_endpoint (B : Matrices) (hB : MatrixConditions B)
   | nil => rfl
   | cons y w ih => exact ih _
 
+set_option maxRecDepth 2048 in
 theorem stoppedHonest_above_baseline (B : Matrices) (hB : MatrixConditions B)
     (w : FeedbackGain.Word) (hw : applyWord B w resetVector 9 < 0) :
     ∃ n : ℕ, 0 < n ∧ (n : ℝ) * baselineRate <

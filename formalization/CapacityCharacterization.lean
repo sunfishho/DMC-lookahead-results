@@ -14,6 +14,7 @@ theorem feedback_capacity_eq_baseline (B : Matrices) (hB : MatrixConditions B)
     Operational.capacity (operationalChannel B hB) true = baselineNats :=
   le_antisymm (feedback_capacity_le B hB hNo) (baseline_capacity_lower B hB true)
 
+set_option maxRecDepth 6000 in
 theorem feedback_gain_iff (B : Matrices) (hB : MatrixConditions B) :
     Operational.capacity (operationalChannel B hB) false <
       Operational.capacity (operationalChannel B hB) true ↔

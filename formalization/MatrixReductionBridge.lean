@@ -30,8 +30,11 @@ theorem toChannelMatrices_correct (p : Rote.PFA18) (hp : Rote.PFAValid p) :
   unfold Rote.PFAAccepts
   apply exists_congr
   intro w
-  rw [← runPfa_eq_roteRun]
-  exact channelWord_negative_iff p.1 hp.2.1 p.2 hp.2.2.2 w
+  let P : SourceMatrices := fun i => Matrix.of (p.1 i)
+  change applyWord (toChannelMatrices P p.2) w resetVector 9 < 0 ↔
+    w ≠ [] ∧ 1/18 < Rote.run P w p.2 0
+  rw [← runPfa_eq_roteRun P w p.2]
+  exact channelWord_negative_iff P hp.2.1 p.2 hp.2.2.2 w
 
 def PositiveKernelCode (W : ChannelKernelCode) : Prop :=
   (∀ x s y, 0 < W x s y) ∧ ∀ x s, ∑ y, W x s y = 1

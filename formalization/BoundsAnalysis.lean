@@ -4,6 +4,8 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Tactic
 
+set_option maxRecDepth 6000
+
 namespace FeedbackGain
 
 open scoped BigOperators
@@ -53,9 +55,7 @@ theorem potentialF_hasDerivAt {u : ℝ} (hu : u ∈ meanInterval) :
   obtain ⟨hl, hr⟩ := bias_bounds hu
   have hb := Real.hasDerivAt_binEntropy (p := bias u) (by linarith) (by linarith)
   have hd := ((((hb.comp u (hasDerivAt_bias u)).div_const (Real.log 2)).const_sub 1).div_const 2)
-  convert hd using 1
-  unfold potentialFPrime
-  ring
+  convert hd using 1 <;> first | rfl | (unfold potentialFPrime; ring)
 
 theorem potentialFPrime_hasDerivAt {u : ℝ} (hu : u ∈ meanInterval) :
     HasDerivAt potentialFPrime (potentialFSecond u) u := by
@@ -65,10 +65,11 @@ theorem potentialFPrime_hasDerivAt {u : ℝ} (hu : u ∈ meanInterval) :
   have hlog₁ := (Real.hasDerivAt_log h₁.ne').comp u (hasDerivAt_bias u)
   have hlog₂ := (Real.hasDerivAt_log h₂.ne').comp u ((hasDerivAt_bias u).const_sub 1)
   have hd := ((hlog₁.sub hlog₂).const_mul epsilon).div_const (4 * Real.log 2)
-  convert hd using 1
-  unfold potentialFSecond
-  field_simp [h₁.ne', h₂.ne', (Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne']
-  ring
+  convert hd using 1 <;> first
+  | rfl
+  | unfold potentialFSecond
+    field_simp [h₁.ne', h₂.ne', (Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne']
+    ring
 
 theorem potentialFPrime_bounds {u : ℝ} (hu : u ∈ meanInterval) :
     epsilon / 4 ≤ potentialFPrime u ∧ potentialFPrime u ≤ epsilon / 2 := by
@@ -197,6 +198,6 @@ theorem potentialF_linear_error {u x y : ℝ}
   apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (sq_nonneg epsilon))
   have hs := abs_add_le (z-x) (x-u)
   rw [show z-x+(x-u)=z-u by ring] at hs
-  exact hs.trans (add_le_add_right hd _)
+  exact hs.trans (add_le_add hd le_rfl)
 
 end FeedbackGain

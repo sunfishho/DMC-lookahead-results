@@ -8,6 +8,7 @@ namespace FeedbackGain.Achievability
 
 open Operational
 
+set_option maxRecDepth 2048 in
 theorem feedback_capacity_strict (B : Matrices) (hB : MatrixConditions B)
     (w : FeedbackGain.Word) (hw : applyWord B w resetVector 9 < 0) :
     Real.log 2 * baselineRate < capacity (operationalChannel B hB) true := by

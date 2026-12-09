@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the local Lean proof against an existing Mathlib 4.24 build."""
+"""Check the local Lean proof against an existing Mathlib build."""
 
 import argparse
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -120,7 +120,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mathlib-project", type=Path, required=True)
     parser.add_argument("--work-dir", type=Path, required=True)
-    parser.add_argument("--lean", type=Path, help="existing Lean 4.24.0 executable")
+    parser.add_argument("--lean", type=Path, help="existing Lean executable")
+    parser.add_argument("--print-lean-path", action="store_true",
+                        help="print the complete Lean search path instead of the local object directory")
     pcp = parser.add_mutually_exclusive_group()
     pcp.add_argument("--archive", type=Path, help="pinned PCP(5) ZIP from Zenodo")
     pcp.add_argument("--pcp5-build", type=Path, help="previously checked PCP(5) library path")
@@ -133,14 +135,14 @@ def main():
     targets = args.target or ["RoteTheorem"]
     lean, cache_paths = build_pcp5.lean_environment(args.mathlib_project.resolve(), args.lean)
     graph, requires_pcp = local_graph(targets)
-    work = args.work_dir.resolve()
+    work = args.work_dir.resolve() / f"lean-{build_pcp5.LEAN_VERSION}"
     pcp_build = None
     if requires_pcp:
         if args.pcp5_build:
             pcp_build = args.pcp5_build.resolve()
         elif args.archive:
             pcp_source, pcp_build = build_pcp5.prepare_source(
-                args.archive.resolve(), SOURCE / "pcp5-lean-4.24.patch", work / "pcp5"
+                args.archive.resolve(), build_pcp5.PCP_PATCH, work / "pcp5"
             )
             pcp_env = build_pcp5.build_target(
                 lean, cache_paths, pcp_source, pcp_build, args.jobs
@@ -163,7 +165,7 @@ def main():
         elif "RoteTheorem" in targets:
             theorems = ["Rote.undecidable_PFA18"]
     audit(lean, env, targets, theorems)
-    print(build)
+    print(env["LEAN_PATH"] if args.print_lean_path else build)
 
 
 if __name__ == "__main__":

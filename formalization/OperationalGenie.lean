@@ -228,7 +228,7 @@ theorem blockKL_snoc_le_genie {n : ℕ} (W : StateChannel S X Y)
     finiteKL (policyOutputMass W P) (iidMass q) ≤
       finiteKL (policyOutputMass W P.dropLast) (iidMass q) + genieStepCost W P q := by
   rw [blockKL_snoc W hW q hq]
-  apply add_le_add_left
+  apply add_le_add_right
   unfold genieStepCost
   rw [Finset.sum_comm]
   apply Finset.sum_le_sum

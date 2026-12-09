@@ -7,7 +7,7 @@ version 1.0.0, distributed under CC BY 4.0. It accompanies
 It checks the corrected five-tile reduction, including Rote's longer closing
 tile and the repaired cyclic-tag counter-doubling pass.
 
-The local patch supports replay with Lean 4.24.0 and the already compiled
+The local patch supports replay with Lean 4.36.0 and the already compiled
 Mathlib revision used in this project. It changes compatibility details of the
 proofs, such as renamed lemmas and explicit reductions through congruences.
 The ZIP remains an external dependency pinned by its hash.

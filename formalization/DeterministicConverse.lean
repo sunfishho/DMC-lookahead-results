@@ -30,6 +30,7 @@ theorem baselineRate_ge_F0 : potentialF 0 ≤ baselineRate := by
 theorem sum_cast_outputMass {B : Matrices} {p : Belief} (hp : IsBelief p) (f : InputTable) :
     ∑ y, (outputMass B p f y : ℝ) = 1 := by exact_mod_cast sum_outputMass (B := B) hp f
 
+set_option maxRecDepth 6000 in
 theorem integer_centered_loss {B : Matrices} (hB : MatrixConditions B)
     {p : Belief} (hp : IsBelief p) (hfloor : ∀ s, 1/126 ≤ p s) (J : Table)
     (hne : ∃ s t, J s t ≠ t) :

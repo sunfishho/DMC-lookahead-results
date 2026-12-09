@@ -5,6 +5,8 @@ import Mathlib.Analysis.Convex.Jensen
 
 namespace FeedbackGain
 
+set_option maxRecDepth 6000
+
 open Achievability
 
 theorem isBelief_convex : Convex ℚ {p : Belief | IsBelief p} := by

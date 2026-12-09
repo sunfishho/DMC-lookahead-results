@@ -5,6 +5,8 @@ import FeedbackAchievabilityEntropy
 
 namespace FeedbackGain
 
+set_option maxRecDepth 6000
+
 open Achievability
 
 variable {B : Matrices} {p : Belief}
@@ -48,7 +50,7 @@ theorem augmented_le_centered_add (B : Matrices) (p : Belief)
     (le_max_left _ _).trans (le_add_of_nonneg_right hr)
   have hF : potentialF (mean p) + riskAdjustment B p ≤
       max (potentialF 0) (potentialF (mean p)) + riskAdjustment B p :=
-    add_le_add_right (le_max_right _ _) _
+    add_le_add_left (le_max_right _ _) _
   have h := max_le h0 hF
   unfold augmentedPotential centeredPotential
   linarith
@@ -97,7 +99,7 @@ theorem adjusted_augmented_le_of_centered_loss
         have hy := posterior_isBelief hB hp f y
         exact mul_le_mul_of_nonneg_left
           ((augmented_le_centered_add _ _ (riskAdjustment_nonneg hB hy)).trans
-            (add_le_add_left (riskAdjustment_le_epsilon5 hB hy) _))
+            (add_le_add_right (riskAdjustment_le_epsilon5 hB hy) _))
           (by exact_mod_cast (outputMass_pos hB hp f y).le)
       _ = _ := by simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hw, one_mul]
   linarith [centered_le_augmented hB hp]

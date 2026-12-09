@@ -14,7 +14,9 @@ from zipfile import ZipFile
 
 
 ARCHIVE_SHA256 = "499854f5dde11a9ad8290523e3570aa8617b2705d851dfa616f0bc8c465ea038"
-MATHLIB_REVISION = "f897ebcf72cd16f89ab4577d0c826cd14afaafc7"
+LEAN_VERSION = "4.36.0"
+MATHLIB_REVISION = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+PCP_PATCH = Path(__file__).resolve().with_name("pcp5-lean-4.36.patch")
 TARGET = "Pcp5Lean.PCP5Unconditional"
 LOCAL_IMPORT = re.compile(r"^import\s+(Pcp5Lean\.\w+)\s*$", re.MULTILINE)
 AUDITED_THEOREMS = (
@@ -31,17 +33,16 @@ def sha256(path):
 def lean_environment(cache_project, lean_arg):
     packages = cache_project / ".lake" / "packages"
     mathlib = packages / "mathlib"
+    if not mathlib.is_dir():
+        mathlib = cache_project
     revision = subprocess.check_output(
         ["git", "-C", str(mathlib), "rev-parse", "HEAD"], text=True
     ).strip()
     if revision != MATHLIB_REVISION:
         raise SystemExit(f"Expected cached Mathlib {MATHLIB_REVISION}, found {revision}.")
-    paths = [
-        p / ".lake" / "build" / "lib" / "lean"
-        for p in sorted(packages.iterdir())
-    ]
     artifacts = mathlib / ".lake" / "build" / "lib" / "lean"
-    for module in ("Mathlib/Tactic", "Mathlib/Computability/TMToPartrec"):
+    paths = [artifacts, *sorted(packages.glob("*/.lake/build/lib/lean"))]
+    for module in ("Mathlib/Tactic", "Mathlib/Computability/Halting"):
         if not (artifacts / f"{module}.olean").is_file():
             raise SystemExit(f"The existing cache is missing {module}.olean.")
     if lean_arg is None:
@@ -51,10 +52,10 @@ def lean_environment(cache_project, lean_arg):
         ).strip()
     else:
         lean = str(lean_arg.resolve())
-    version = subprocess.check_output([lean, "--version"], text=True)
-    if not version.startswith("Lean (version 4.24.0,"):
-        raise SystemExit(f"Expected Lean 4.24.0, found {version.strip()}.")
-    return lean, [p for p in paths if p.is_dir()]
+    actual_version = subprocess.check_output([lean, "--version"], text=True)
+    if not actual_version.startswith(f"Lean (version {LEAN_VERSION},"):
+        raise SystemExit(f"Expected Lean {LEAN_VERSION}, found {actual_version.strip()}.")
+    return lean, list(dict.fromkeys(p for p in paths if p.is_dir()))
 
 
 def prepare_source(archive, patch, workdir):
@@ -186,14 +187,15 @@ def main():
                         help="Lake project with the pinned Mathlib already compiled")
     parser.add_argument("--work-dir", type=Path, required=True,
                         help="directory for patched sources and generated Lean artifacts")
-    parser.add_argument("--lean", type=Path, help="existing Lean 4.24.0 executable")
+    parser.add_argument("--lean", type=Path, help="existing Lean executable")
     parser.add_argument("--jobs", type=int, default=4)
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
-    patch = Path(__file__).resolve().with_name("pcp5-lean-4.24.patch")
     lean, paths = lean_environment(args.mathlib_project.resolve(), args.lean)
-    source, build = prepare_source(args.archive.resolve(), patch, args.work_dir.resolve())
+    source, build = prepare_source(
+        args.archive.resolve(), PCP_PATCH, args.work_dir.resolve()
+    )
     env = build_target(lean, paths, source, build, args.jobs)
     audit(lean, env, source)
     print(build)

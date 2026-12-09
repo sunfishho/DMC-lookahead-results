@@ -1,4 +1,4 @@
-import Mathlib.Computability.Primrec
+import Mathlib.Computability.Primrec.List
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Matrix.Basic
 

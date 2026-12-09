@@ -2,6 +2,9 @@ import Posterior
 import BoundsAnalysis
 import BoundsKL
 
+set_option maxRecDepth 6000
+set_option maxHeartbeats 1200000
+
 /-! Quantitative one-use bounds for tables whose entries are state labels.
 
 The output distribution is compared in KL divergence with a reference
@@ -516,12 +519,14 @@ theorem integer_raw_linearError (B : Fin 2 → Matrix State State ℚ)
   have hb : |d| + |u| ≤ 14 := by
     have h := add_le_add hd hu₁
     exact h.trans (by norm_num [epsilon])
+  have split_error (a b c z : ℝ) : |a - b - z| = |(a - c) + (c - b - z)| := by
+    apply congrArg (fun x : ℝ => |x|)
+    ring
   calc
     _ = |(relEntropy (integerOut B p J) realQ - potentialF (u+d)) +
-        (potentialF (u+d) - potentialF u - potentialFPrime 0*d)| := by
-      congr 1
-      unfold d u
-      ring
+        (potentialF (u+d) - potentialF u - potentialFPrime 0*d)| :=
+      split_error (relEntropy (integerOut B p J) realQ) (potentialF u)
+        (potentialF (u+d)) (potentialFPrime 0*d)
     _ ≤ _ + _ := abs_add_le ..
     _ ≤ (6*(14*epsilon^2)^2+4*(13*epsilon^4)) +
         (2*epsilon^2*14*(14*epsilon^2)) := by
@@ -652,7 +657,7 @@ theorem nextMeanNumerator_posSum_le (B : Fin 2 → Matrix State State ℚ)
     _ ≤ ∑ y, (max 0 (nextMeanApprox p J y) + realQ y * (208 * epsilon^3)) := by
       refine Finset.sum_le_sum fun y _ => (posPart_compare
         (nextMeanNumerator B p J y) (nextMeanApprox p J y)).trans ?_
-      exact add_le_add_left (nextMeanNumerator_bound B hB p hp hp₁ J y) _
+      exact add_le_add le_rfl (nextMeanNumerator_bound B hB p hp hp₁ J y)
     _ = _ := by
       rw [Finset.sum_add_distrib, ← Finset.sum_mul, realQ_sum, one_mul,
         nextMeanApprox_posSum]

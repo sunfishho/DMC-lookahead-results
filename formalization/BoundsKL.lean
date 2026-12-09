@@ -2,7 +2,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
 
 /-! Finite KL divergence and the quantitative bounds used for the channel. -/
@@ -165,7 +165,7 @@ theorem convexOn_mulLog_sub_quarter_sq :
     have hxl : 1/3 ≤ x := (interior_subset hx).1
     have hx₀ : x ≠ 0 := by linarith
     have hd := ((Real.hasDerivAt_log hx₀).add_const 1).sub ((hasDerivAt_id x).div_const 2)
-    simpa using hd.hasDerivWithinAt
+    convert hd.hasDerivWithinAt using 1 <;> rfl
   · intro x hx
     have hx' : x ∈ Set.Icc (1/3 : ℝ) 2 := interior_subset hx
     have hx₀ : 0 < x := by linarith [hx'.1]

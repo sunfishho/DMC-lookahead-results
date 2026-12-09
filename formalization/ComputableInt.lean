@@ -1,4 +1,4 @@
-import Mathlib.Computability.Primrec
+import Mathlib.Computability.Primrec.List
 import Mathlib.Tactic
 
 /-! Primitive recursive operations on integers with Mathlib's standard
@@ -12,8 +12,9 @@ open Encodable
 
 @[simp] private theorem encode_int_negSucc (a : ℕ) : encode (Int.negSucc a) = Nat.bit true a := rfl
 
-theorem int_ofNat : Primrec Int.ofNat :=
-  encode_iff.mp (by simpa [Nat.bit] using nat_double)
+theorem int_ofNat : Primrec Int.ofNat := by
+  apply encode_iff.mp
+  exact nat_double.of_eq (fun _ => rfl)
 
 theorem int_negSucc : Primrec Int.negSucc :=
   encode_iff.mp (by simpa [Nat.bit] using nat_double_succ)

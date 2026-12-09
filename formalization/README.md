@@ -38,11 +38,11 @@ finite randomization preserves both operational capacities.
 
 ## Checking with an existing build
 
-The checker uses an existing Lake project with compiled Mathlib at revision
-`f897ebcf72cd16f89ab4577d0c826cd14afaafc7` and Lean 4.24.0. It checks
-transitive local imports, replays the dependency against that build, and
-audits the requested theorem's axioms. Set `MATHLIB_PROJECT` to the path
-of the existing project and `PCP5_ARCHIVE` to the original
+The checker uses Lean 4.36.0 and compiled Mathlib v4.36.0 at revision
+`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. It checks transitive local
+imports and audits the requested theorem's axioms. Set `MATHLIB_PROJECT`
+to an existing Mathlib checkout or Lake project with that build. Set
+`PCP5_ARCHIVE` to the original
 [`lean-pcp5-main.zip`](https://zenodo.org/records/24778217) from Zenodo.
 Run the following command from the repository root.
 
@@ -57,7 +57,7 @@ python3 -B formalization/build_formalization.py \
 
 `WORK_DIR` is a writable directory for generated files. The checker
 verifies the archive checksum and applies the tracked backport patch
-`pcp5-lean-4.24.patch`. Add `--lean /path/to/lean` if the checker cannot
+`pcp5-lean-4.36.patch`. Add `--lean /path/to/lean` if the checker cannot
 locate the existing toolchain through Elan. A previously checked PCP(5)
 library can be reused by passing `--pcp5-build /path/to/pcp/lib` in place
 of `--archive`. For work on the rational reduction alone, select
@@ -75,3 +75,27 @@ The pinned archive was replayed from source, and the complete local
 dependency graph was rebuilt against the existing Mathlib cache. Lean's
 axiom reports for both headline theorems list only `propext`,
 `Classical.choice`, and `Quot.sound`.
+
+## Checking with Comparator
+
+Run the following from the repository root to build both headline theorems
+and replay their proofs with the Lean 4.36.0 Comparator. Set `NANODA` to
+the path of a compiled [nanoda 0.4.32](comparator/verification.md).
+Comparator uses the con-leche binary bundled with Lean 4.36.0.
+
+```sh
+LEAN_PATH=$(python3 -B formalization/build_formalization.py \
+  --mathlib-project "$MATHLIB_PROJECT" \
+  --archive "$PCP5_ARCHIVE" \
+  --work-dir "$WORK_DIR" \
+  --target FeedbackGainTheorem \
+  --print-lean-path) &&
+LEAN_PATH="$LEAN_PATH" NANODA="$NANODA" \
+  bash formalization/comparator/verify.sh "$WORK_DIR/comparator"
+```
+
+If needed, pass `--lean /path/to/lean` to the build and set `LEAN` to the
+same path for the replay. On macOS, append `--inadvisably-no-sandbox` to the
+replay command for exports compiled locally from trusted sources. The
+[verification record](comparator/verification.md) gives the checker versions,
+export hashes, and axiom audit.

@@ -10,6 +10,8 @@ namespace FeedbackGain.Achievability
 open Finset
 open scoped BigOperators
 
+set_option maxRecDepth 2048
+
 theorem cast_eps : (eps : ℝ) = epsilon := by norm_num [eps, epsilon]
 
 theorem mean_mem_interval {p : Belief} (hp : IsBelief p) : (mean p : ℝ) ∈ meanInterval := by

@@ -1,0 +1,13 @@
+{
+  "challenge_module": "DMCChallenge",
+  "solution_module": "FeedbackGainTheorem",
+  "theorem_names": [
+    "Rote.undecidable_PFA18",
+    "FeedbackGain.undecidable_operational_feedback_gain"
+  ],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "external_kernels": {
+    "con-leche": ["con-leche", "--verified", "--jobs=2"],
+    "nanoda": ["nanoda_bin"]
+  }
+}

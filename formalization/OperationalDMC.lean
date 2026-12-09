@@ -240,7 +240,7 @@ theorem random_coding_bound (hp : ∀ a, 0 ≤ p a) (hp₁ : ∑ a, p a = 1)
           indicator (¬ accepted p W τ (e m) y))) = _ at H
         rw [H]
       _ ≤ _ := by
-        apply add_le_add_left
+        apply add_le_add_right
         simpa [nsmul_eq_mul] using Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) => hcomp m j y
   let err (e : Fin M → J → A) := ∑ m, ∑ y, wordKernel W (e m) y * indicator (decoder e y ≠ m)
   let bd := missProbability p W (J := J) τ + (M : ℝ) / τ
@@ -361,7 +361,7 @@ theorem log_word_ratio (hp : ∀ a, 0 ≤ p a) (hp₁ : ∑ a, p a = 1)
       ∑ j, informationValue p W (x j, y j) := by
   unfold wordKernel productMass informationValue
   rw [← Finset.prod_div_distrib]
-  exact Real.log_prod _ _ (fun j _ => (div_pos (hW _ _) (outputMass_pos p W hp hp₁ hW _)).ne')
+  exact Real.log_prod (fun j _ => (div_pos (hW _ _) (outputMass_pos p W hp hp₁ hW _)).ne')
 
 theorem missProbability_bound (hp : ∀ a, 0 ≤ p a) (hp₁ : ∑ a, p a = 1)
     (hW : ∀ a b, 0 < W a b) (hW₁ : ∀ a, ∑ b, W a b = 1)
@@ -468,7 +468,7 @@ theorem divergence_wordKernel (q : B → ℝ) (hq : ∀ b, 0 < q b)
       Real.log (wordKernel W x y / productMass q y) =
         ∑ j, Real.log (W (x j) (y j) / q (y j)) := by
     simp only [wordKernel, productMass, ← Finset.prod_div_distrib]
-    exact Real.log_prod _ _ (fun j _ => (div_pos (hW _ _) (hq _)).ne')
+    exact Real.log_prod (fun j _ => (div_pos (hW _ _) (hq _)).ne')
   have hj (j : J) (f : B → ℝ) :
       ∑ y : J → B, wordKernel W x y * f (y j) = ∑ b, W (x j) b * f b := by
     calc
