@@ -12,14 +12,17 @@ open scoped BigOperators
 
 def onePolicy (b : Bool) : Policy Bool Bool Bool 1 := Policy.constant b 1
 
+/-- The paper's first input reads `S₂` at state position `1`. Its second
+input reads `Y₁` at output position `0`. -/
 def pairPolicy (b : Bool) : Policy Bool Bool Bool 2 :=
   ⟨fun i s y =>
     if h : i.val = 0 then Bool.xor (s ⟨1, by omega⟩) b
     else Bool.xor (y ⟨0, by omega⟩) b⟩
 
 theorem pairPolicy_closed (b : Bool) : (pairPolicy b).closed := by
-  intro i s t t' y
-  fin_cases i <;> norm_num [Policy.inputAt, pairPolicy, takeWord, Fin.snoc, Fin.lastCases]
+  rw [Policy.closed_iff_last]
+  intro s t t' y
+  rfl
 
 private def emptyWord : Word Bool 0 := fun i => Fin.elim0 i
 

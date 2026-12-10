@@ -111,11 +111,16 @@ one half. The main results are:
   per channel use, \(1-h(1/4)\) and \((1-h(1/8))/2\).
 - `FeedbackGain.ZS.one_step_feedback_gain` proves the strict comparison.
 
-The proof reuses the operational coding and converse definitions above.
-`OperationalClosed.lean` justifies the convention that the last input
-ignores the state beyond its block. `OperationalZeroSupport.lean` extends the
-converse to channel rows that have zero entries. The independent-seed
-reduction in `OperationalRandomization.lean` allows private randomness.
+Lean uses zero-based positions. Lean position `i` corresponds to
+`S_{i+1}`, `X_{i+1}`, and `Y_{i+1}` in the paper. For a block of
+length `n`, `Policy.closed` excludes the auxiliary state `S_{n+1}`,
+which has position `n`. After a history of length `n`, `frontBelief`
+describes that state. `OperationalClosed.lean` proves that excluding
+the auxiliary state leaves capacity unchanged.
+
+`OperationalZeroSupport.lean` extends the converse to channel rows that have
+zero entries. The independent-seed reduction in `OperationalRandomization.lean`
+allows private randomness.
 
 To build and audit the binary theorems with an existing Lean 4.36 Mathlib
 build, set `MATHLIB_PROJECT`, `WORK_DIR`, and `NANODA` as above and run from the

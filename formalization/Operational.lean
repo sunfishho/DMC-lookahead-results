@@ -28,8 +28,9 @@ abbrev Word (α : Type) (n : ℕ) := Fin n → α
 def takeWord {α : Type} {k n : ℕ} (h : k ≤ n) (w : Word α n) : Word α k :=
   fun i => w (i.castLE h)
 
-/-- At time `i` (counting from zero), the encoder sees states at positions
-0 through i+1 and, with feedback, outputs at positions 0 through i−1. -/
+/-- Lean position `i` is use `i.val + 1` in one-based notation. The state
+word has length `i.val + 2`, ending with the next state, and the output
+word has length `i.val`, ending just before the current use. -/
 structure Policy (S X Y : Type) (n : ℕ) where
   encode : (i : Fin n) → Word S (i.val + 2) → Word Y i.val → X
 
@@ -232,8 +233,8 @@ theorem nextOutputProb_sum {n : ℕ} (W : StateChannel S X Y) (hW : W.fullSuppor
   simp only [nextOutputProb, ← Finset.sum_div, policyOutputMass_marginal,
     div_self (policyOutputMass_pos W hW P.dropLast y).ne']
 
-/-- Distribution of the current state conditional on the output history,
-under a deterministic policy for that history. -/
+/-- After `n` outputs, the conditional distribution of the state at Lean
+position `n`, which is the state for use `n + 1` in one-based notation. -/
 def frontBelief {n : ℕ} (W : StateChannel S X Y) (P : Policy S X Y n)
     (y : Word Y n) (s : S) : ℝ :=
   (∑ h : Word S n, prefixJoint W P (Fin.snoc h s) y) / policyOutputMass W P y

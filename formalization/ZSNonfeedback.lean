@@ -10,14 +10,15 @@ namespace FeedbackGain.ZS
 
 open Operational
 
-/-- The final input of a nonfeedback policy as a function of the last state. -/
+/-- With the states through the final use fixed by `h`, this gives the final
+input as a function of the state immediately after that use. -/
 private def lastRule {n : ℕ} (P : Policy Bool Bool Bool (n+1)) (h : Word Bool (n+1))
-    (s : Bool) : Bool :=
-  P.encode (Fin.last n) (Fin.snoc h s) (fun _ => false)
+    (t : Bool) : Bool :=
+  P.encode (Fin.last n) (Fin.snoc h t) (fun _ => false)
 
 private theorem lastRule_eq {n : ℕ} (P : Policy Bool Bool Bool (n+1)) (hP : P.noFeedback)
-    (h : Word Bool (n+1)) (s : Bool) (y : Word Bool n) :
-    P.encode (Fin.last n) (Fin.snoc h s) y = lastRule P h s :=
+    (h : Word Bool (n+1)) (t : Bool) (y : Word Bool n) :
+    P.encode (Fin.last n) (Fin.snoc h t) y = lastRule P h t :=
   hP _ _ _ _
 
 /-- Average over the state word through the final use of the indicator that
@@ -62,8 +63,9 @@ private theorem geniePrefixMass_pair {n : ℕ} (P : Policy Bool Bool Bool (n+2))
   rw [prefixJoint_snoc, lastRule_eq _ (Policy.noFeedback_dropLast hP)]
   ring
 
-/-- Averaging over the fresh current and next states gives the joint law of
-the final two outputs. Normalizing gives the one-step output law. -/
+/-- In one-based notation, `h` ends at state `Sₙ₊₁`, `z` is output
+`Yₙ₊₁`, and `w` is output `Yₙ₊₂`. The ratio conditions the final
+output on `z` and the earlier history. -/
 private theorem genieNextProb_pair {n : ℕ} (P : Policy Bool Bool Bool (n+2))
     (hP : P.noFeedback) (h : Word Bool (n+1)) (y : Word Bool n) (z w : Bool)
     (hm : geniePrefixMass channel P.dropLast h (Fin.snoc y z) ≠ 0) :

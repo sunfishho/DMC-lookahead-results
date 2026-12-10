@@ -25,9 +25,25 @@ def Policy.concat (P : Policy S X Y n) (R : Policy S X Y m) :
       R.encode j (sliceWord (a := n) (by dsimp [j]; omega) s)
         (sliceWord (a := n) (by dsimp [j]; omega) y)⟩
 
+/-- Every input ignores the auxiliary state at position `n`, after the
+first `n` states used by the channel. -/
 def Policy.closed (P : Policy S X Y n) : Prop :=
   ∀ (i : Fin n) (s : Word S n) (t t' : S) (y : Word Y n),
     P.inputAt i (Fin.snoc s t) y = P.inputAt i (Fin.snoc s t') y
+
+/-- Only the final input can see the auxiliary state. -/
+theorem Policy.closed_iff_last (P : Policy S X Y (n + 1)) :
+    P.closed ↔ ∀ (s : Word S (n + 1)) (t t' : S) (y : Word Y (n + 1)),
+      P.inputAt (Fin.last n) (Fin.snoc s t) y =
+        P.inputAt (Fin.last n) (Fin.snoc s t') y := by
+  constructor
+  · intro h
+    exact h (Fin.last n)
+  · intro h i s t t' y
+    refine Fin.lastCases (h s t t' y) (fun j => ?_) i
+    simp only [Policy.inputAt, Fin.val_castSucc]
+    rw [prefix_snoc (show j.val + 2 ≤ n + 1 by omega),
+      prefix_snoc (show j.val + 2 ≤ n + 1 by omega)]
 
 theorem inputAt_concat_left (P : Policy S X Y n) (R : Policy S X Y m) (i : Fin n)
     (s : Word S n) (t : Word S (m+1)) (y : Word Y n) (z : Word Y m) :

@@ -12,6 +12,8 @@ namespace FeedbackGain.ZS
 open Operational
 open scoped BigOperators
 
+/-- For a history of length `n`, the two beliefs are for states `Sₙ₊₁`
+and `Sₙ₊₂` in the paper's one-based notation. -/
 private theorem feedback_step {n : ℕ} (P : Policy Bool Bool Bool (n + 1)) (y : Word Bool n)
     (hy : 0 < policyOutputMass channel P.dropLast y) :
     finiteKL (nextOutputProb channel P y) fairBit.prob +

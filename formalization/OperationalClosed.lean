@@ -15,12 +15,9 @@ private theorem dropLast_concat_constant_one {n : ℕ} (P : Policy S X Y n) (x :
 
 theorem Code.pad_one_closed {n m : ℕ} (C : Code S X Y n m) (x : X) (a : Fin m) :
     ((C.pad x 1).policy a).closed := by
-  intro i s t t' y
-  refine Fin.lastCases ?_ (fun j => ?_) i
-  · simp [Code.pad, Policy.inputAt, Policy.concat, Policy.constant]
-  · simp only [Code.pad, Policy.inputAt, Policy.concat, Fin.val_castSucc, j.isLt, dite_true]
-    rw [prefix_snoc (show j.val + 2 ≤ n + 1 by omega),
-      prefix_snoc (show j.val + 2 ≤ n + 1 by omega)]
+  rw [Policy.closed_iff_last]
+  intro s t t' y
+  simp [Code.pad, Policy.inputAt, Policy.concat, Policy.constant]
 
 variable [Fintype S] [Fintype Y]
 

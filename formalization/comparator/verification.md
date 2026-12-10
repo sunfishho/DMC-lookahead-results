@@ -55,10 +55,10 @@ explicit sandbox override, bundled con-leche, and nanoda 0.4.32.
 | --- | --- |
 | `ZSChallenge.lean` | `7c8741784a843cdef5fa60319b3ce94edc466d0e32a55fa49eb87834b12cf8cc` |
 | Challenge export | `e67cb809f954b1f5ceafeded5225c83889c62ae72269fbd049b334c354f7cc6e` |
-| Solution export | `f397c35b08904c75d9921b63c50a70ead963f895bfb07b724d1f1536956f05c2` |
+| Solution export | `6485fa37fe14a8e904b5d4c71a8d6f203a0b788a38fe343b969b99ee03b0cebb` |
 
 ```text
-con-leche: accepted 28694 declarations (--verified)
+con-leche: accepted 28584 declarations (--verified)
 con-leche kernel accepts the solution
 nanoda kernel accepts the solution
 Lean default kernel accepts the solution
