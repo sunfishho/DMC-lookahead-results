@@ -7,7 +7,7 @@ statements. Comparator matches the solution declarations to those statements,
 checks their transitive axiom dependencies, and sends the solution export to
 con-leche, nanoda, and Lean’s kernel.
 
-The recorded replay used Lean 4.36.0 (`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`),
+The recorded replay for `eps = 2^(-30)` used Lean 4.36.0 (`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`),
 Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, the con-leche binary
 bundled with Lean 4.36.0, and [nanoda 0.4.32][nanoda]. The check ran on macOS
 ARM64 with locally built exports and the explicit `--inadvisably-no-sandbox`
@@ -18,13 +18,13 @@ Nanoda 0.4.32 accepted the same export.
 | --- | --- |
 | `DMCChallenge.lean` | `9dad3f0b8047dac95751e759cad34133088b563031327d3c19aabd741e301ce1` |
 | Challenge export | `ec8639801d943942719979734e0539a6d731de02a91151587a320833afc51e6a` |
-| Solution export | `abb75b0df97d6b98926f36270e4f7e79ab542f3237861564958798b9d5610967` |
+| Solution export | `17a004946ccc290df8ce9a86c384f066aa80abad6b96147c2d8071d52db72ce1` |
 | con-leche binary, macOS ARM64 | `58dec62973c706787b42834f720f00b969f9862948bfc2b7ae6582e5fcb36c63` |
 | nanoda binary, macOS ARM64 | `0c8eb5b7f3676dbf9fbefb152bd7e0724b0d39d4a239547dfa805422f203477d` |
 
 ```text
 Running con-leche kernel on solution
-con-leche: accepted 36510 declarations (--verified)
+con-leche: accepted 36511 declarations (--verified)
 con-leche kernel accepts the solution
 Running nanoda kernel on solution
 nanoda kernel accepts the solution

@@ -11,7 +11,7 @@ namespace FeedbackGain
 open scoped BigOperators
 open Set
 
-noncomputable def epsilon : ℝ := (1 / 2 : ℝ)^60
+noncomputable def epsilon : ℝ := (1 / 2 : ℝ)^30
 
 theorem epsilon_pos : 0 < epsilon := by unfold epsilon; positivity
 theorem epsilon_lt_one : epsilon < 1 := by norm_num [epsilon]

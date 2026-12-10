@@ -15,7 +15,7 @@ def stateLabel : State → ℚ :=
   ![-12,-11,-10,-9,-8,-7,-6,-4,-3,0,1,2,3,4,5,6,7,8,9,12,13]
 
 def Q : Output → ℚ := ![1/16,3/16,1/4,1/4,1/16,3/16]
-def eps : ℚ := (1/2)^60
+def eps : ℚ := (1/2)^30
 
 def integerRatios (j s b₁ b₂ z : ℚ) : Output → ℚ :=
   let correction := eps^3 * (58-j^2)/8
