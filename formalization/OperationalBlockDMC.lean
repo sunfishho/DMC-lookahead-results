@@ -136,9 +136,10 @@ theorem Code.pad_error {n M : ℕ} (C : Code S X Y n M) (W : StateChannel S X Y)
   simp_rw [ht, policyOutputMass_concat W _ _ (hC _) z, ← Finset.mul_sum,
     policyOutputMass_sum, mul_one]
 
-theorem achievable_of_closed_kernel {n : ℕ}
-    (W : StateChannel S X Y) (hW : W.fullSupport) (z : S) (dummy : X)
+theorem achievable_of_closed_kernel_of_pos {n : ℕ}
+    (W : StateChannel S X Y) (z : S) (dummy : X)
     (P : A → Policy S X Y n) (hP : ∀ a, (P a).closed)
+    (hKpos : ∀ a y, 0 < blockKernel W P a y)
     (fb : Bool) (hfb : fb = false → ∀ a, (P a).noFeedback)
     (hn : 0 < n) (p : A → ℝ) (hp : ∀ a, 0 ≤ p a) (hp₁ : ∑ a, p a = 1)
     (r : ℝ) (hr₀ : 0 ≤ r) (hr : r * (n : ℝ) < DMC.information p (blockKernel W P)) :
@@ -150,7 +151,7 @@ theorem achievable_of_closed_kernel {n : ℕ}
   have hR₀ : 0 ≤ R := (mul_nonneg hr₀ hn'.le).trans hRr.le
   refine ⟨hr₀, fun δ hδ => ?_⟩
   obtain ⟨K,hK⟩ := DMC.strict_rate_achievable p (blockKernel W P) hp hp₁
-    (fun a => policyOutputMass_pos W hW (P a)) (fun a => policyOutputMass_sum W (P a))
+    hKpos (fun a => policyOutputMass_sum W (P a))
     hR₀ hR δ hδ
   obtain ⟨K',hK'⟩ := exists_nat_gt (r * (n : ℝ) / (R-r*n))
   let N := n * max K (max K' 1)
@@ -184,6 +185,16 @@ theorem achievable_of_closed_kernel {n : ℕ}
   have hRfinal := hsize.trans ((le_div_iff₀ hk').mp hRate)
   rw [← hkt]
   exact ⟨M,hM,D,hAllow,by rwa [hkt],hErr⟩
+
+theorem achievable_of_closed_kernel {n : ℕ}
+    (W : StateChannel S X Y) (hW : W.fullSupport) (z : S) (dummy : X)
+    (P : A → Policy S X Y n) (hP : ∀ a, (P a).closed)
+    (fb : Bool) (hfb : fb = false → ∀ a, (P a).noFeedback)
+    (hn : 0 < n) (p : A → ℝ) (hp : ∀ a, 0 ≤ p a) (hp₁ : ∑ a, p a = 1)
+    (r : ℝ) (hr₀ : 0 ≤ r) (hr : r * (n : ℝ) < DMC.information p (blockKernel W P)) :
+    Achievable W fb r :=
+  achievable_of_closed_kernel_of_pos W z dummy P hP
+    (fun a y => policyOutputMass_pos W hW (P a) y) fb hfb hn p hp hp₁ r hr₀ hr
 
 end
 

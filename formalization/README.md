@@ -99,3 +99,47 @@ same path for the replay. On macOS, append `--inadvisably-no-sandbox` to the
 replay command for exports compiled locally from trusted sources. The
 [verification record](comparator/verification.md) gives the checker versions,
 export hashes, and axiom audit.
+
+## Binary ZS channel capacities
+
+`ZSCapacities.lean` formalizes the exact capacities in *Feedback and one-step
+lookahead in a binary channel*. The state, input, and output are Boolean.
+Each use returns either the input or the state, each with probability
+one half. The main results are:
+
+- `FeedbackGain.ZS.one_step_capacities` gives the two capacities in nats
+  per original channel use.
+- `FeedbackGain.ZS.one_step_capacities_bits` gives the bit-rate formulas
+  \(1-h(1/4)\) and \((1-h(1/8))/2\).
+- `FeedbackGain.ZS.one_step_feedback_gain` proves the strict comparison.
+- `FeedbackGain.ZS.causal_lookahead_hierarchy` shows that the two causal
+  capacities equal the one-step nonfeedback capacity.
+
+The proof reuses the operational coding and converse definitions above.
+`OperationalClosed.lean` justifies the convention that the last input
+ignores the state beyond its block. `OperationalZeroSupport.lean` extends the
+converse to channel rows that have zero entries. The independent-seed
+reduction in `OperationalRandomization.lean` allows private randomness.
+
+To build and audit the binary theorems with an existing Lean 4.36 Mathlib
+build, set `MATHLIB_PROJECT`, `WORK_DIR`, and `NANODA` as above and run from the
+repository root. This target has no PCP(5) dependency.
+
+```sh
+LEAN_PATH=$(python3 -B formalization/build_formalization.py \
+  --mathlib-project "$MATHLIB_PROJECT" \
+  --work-dir "$WORK_DIR" \
+  --target ZSCapacities \
+  --audit FeedbackGain.ZS.one_step_capacities \
+  --audit FeedbackGain.ZS.one_step_capacities_bits \
+  --audit FeedbackGain.ZS.one_step_feedback_gain \
+  --audit FeedbackGain.ZS.causal_lookahead_hierarchy \
+  --print-lean-path) &&
+COMPARATOR_CONFIG=formalization/comparator/zs.json \
+  LEAN_PATH="$LEAN_PATH" NANODA="$NANODA" \
+  bash formalization/comparator/verify.sh "$WORK_DIR/zs-comparator"
+```
+
+For locally built exports on macOS, append `--inadvisably-no-sandbox` to
+the replay command. See the [verification record](comparator/verification.md)
+for the checked statements and kernel versions.

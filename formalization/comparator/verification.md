@@ -39,3 +39,34 @@ Lean’s `#print axioms` reported `[propext, Classical.choice, Quot.sound]`
 for both solution theorems.
 
 [nanoda]: https://github.com/ammkrn/nanoda_lib/tree/0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929
+
+## Binary ZS channel replay
+
+`ZSChallenge.lean` states the exact one-step capacities in nats and bits
+per channel use, the strict feedback gain, and the comparison with the
+causal-state capacities. Its challenge declarations are matched against
+`ZSCapacities` using `zs.json`.
+
+A clean build reused Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`
+with Lean 4.36.0 (`611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`).
+Comparator replayed the resulting local exports on macOS ARM64 with the
+explicit sandbox override, bundled con-leche, and nanoda 0.4.32.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `ZSChallenge.lean` | `2f24c573785b62eff7628f193a5726724032e4d9c3a1fc682cffcaa22e582966` |
+| Challenge export | `1823516924fed0b5e5c66293c3c433397f8367dff85a6713b706c58c54c83039` |
+| Solution export | `6229d9b09bec4f18f404a53c8bb803754dc36291b3339bb2b4fc90189ebe33ef` |
+
+```text
+con-leche: accepted 28741 declarations (--verified)
+con-leche kernel accepts the solution
+nanoda kernel accepts the solution
+Lean default kernel accepts the solution
+Your solution is okay!
+
+Comparator exit code: 0
+```
+
+Lean's axiom audit reported `[propext, Classical.choice, Quot.sound]`
+for each of the four solution theorems.

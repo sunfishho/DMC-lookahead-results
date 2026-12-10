@@ -8,6 +8,8 @@ fi
 : "${LEAN_PATH:?Set LEAN_PATH to the compiled formalization and its dependencies}"
 
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+config=${COMPARATOR_CONFIG:-"$here/comparator.json"}
+source_dir=$(cd -- "$(dirname -- "$config")" && pwd)
 lean_bin=$("${LEAN:-lean}" --print-prefix)/bin
 lean_version=$("$lean_bin/lean" --version)
 if [[ $lean_version != 'Lean (version 4.36.0,'* ]]; then
@@ -25,7 +27,7 @@ printf 'Replay artifacts: %s\n' "$work"
 export PATH="$lean_bin:$PATH"
 export LEAN_PATH="$work:$LEAN_PATH"
 
-theorem_lines=$(python3 - "$here/comparator.json" "$work/comparator.json" "${NANODA:-nanoda_bin}" <<'PY'
+manifest=$(python3 - "$config" "$work/comparator.json" "${NANODA:-nanoda_bin}" <<'PY'
 import json
 from pathlib import Path
 import shutil
@@ -38,13 +40,18 @@ if nanoda_path is None:
     sys.exit("Set NANODA to the path of a nanoda_bin executable (0.4.32 was used for verification).")
 config["external_kernels"]["nanoda"] = [str(Path(nanoda_path).absolute())]
 Path(runtime_path).write_text(json.dumps(config, indent=2) + "\n")
-print(*config["theorem_names"], sep="\n")
+print(config["challenge_module"], config["solution_module"], *config["theorem_names"], sep="\n")
 PY
 )
 theorems=()
-while IFS= read -r theorem; do
-  theorems+=("$theorem")
-done <<< "$theorem_lines"
+{
+  IFS= read -r challenge_module
+  IFS= read -r solution_module
+  while IFS= read -r theorem; do
+    theorems+=("$theorem")
+  done
+} <<< "$manifest"
+challenge_path=${challenge_module//./\/}
 
 # Comparator compares these kernel primitives as well as the requested theorems.
 roots=("${theorems[@]}" propext Classical.choice Quot.sound Quot Quot.mk Quot.lift Quot.ind
@@ -53,9 +60,10 @@ roots=("${theorems[@]}" propext Classical.choice Quot.sound Quot Quot.mk Quot.li
   List eagerReduce Nat String String.mk Char optParam autoParam semiOutParam outParam)
 
 printf '%s\n' "$lean_version"
-"$lean_bin/lean" --root="$here" -o "$work/DMCChallenge.olean" "$here/DMCChallenge.lean"
-"$lean_bin/leanexport" DMCChallenge -- "${roots[@]}" > "$work/challenge.ndjson"
-"$lean_bin/leanexport" FeedbackGainTheorem -- "${roots[@]}" > "$work/solution.ndjson"
+mkdir -p -- "$(dirname -- "$work/$challenge_path.olean")"
+"$lean_bin/lean" --root="$source_dir" -o "$work/$challenge_path.olean" "$source_dir/$challenge_path.lean"
+"$lean_bin/leanexport" "$challenge_module" -- "${roots[@]}" > "$work/challenge.ndjson"
+"$lean_bin/leanexport" "$solution_module" -- "${roots[@]}" > "$work/solution.ndjson"
 
 comparator_args=(--config "$work/comparator.json"
   --challenge-from-export "$work/challenge.ndjson" --solution-from-export "$work/solution.ndjson")

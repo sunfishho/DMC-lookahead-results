@@ -1,0 +1,25 @@
+{
+  "challenge_module": "ZSChallenge",
+  "solution_module": "ZSCapacities",
+  "theorem_names": [
+    "FeedbackGain.ZS.one_step_capacities",
+    "FeedbackGain.ZS.one_step_feedback_gain",
+    "FeedbackGain.ZS.one_step_capacities_bits",
+    "FeedbackGain.ZS.causal_lookahead_hierarchy"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "external_kernels": {
+    "con-leche": [
+      "con-leche",
+      "--verified",
+      "--jobs=2"
+    ],
+    "nanoda": [
+      "nanoda_bin"
+    ]
+  }
+}
