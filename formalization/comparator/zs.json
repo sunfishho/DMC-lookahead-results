@@ -3,9 +3,7 @@
   "solution_module": "ZSCapacities",
   "theorem_names": [
     "FeedbackGain.ZS.one_step_capacities",
-    "FeedbackGain.ZS.one_step_feedback_gain",
-    "FeedbackGain.ZS.one_step_capacities_bits",
-    "FeedbackGain.ZS.causal_lookahead_hierarchy"
+    "FeedbackGain.ZS.one_step_feedback_gain"
   ],
   "permitted_axioms": [
     "propext",

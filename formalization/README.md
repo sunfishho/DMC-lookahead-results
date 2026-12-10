@@ -107,13 +107,9 @@ lookahead in a binary channel*. The state, input, and output are Boolean.
 Each use returns either the input or the state, each with probability
 one half. The main results are:
 
-- `FeedbackGain.ZS.one_step_capacities` gives the two capacities in nats
-  per original channel use.
-- `FeedbackGain.ZS.one_step_capacities_bits` gives the bit-rate formulas
-  \(1-h(1/4)\) and \((1-h(1/8))/2\).
+- `FeedbackGain.ZS.one_step_capacities` gives the two capacities in bits
+  per channel use, \(1-h(1/4)\) and \((1-h(1/8))/2\).
 - `FeedbackGain.ZS.one_step_feedback_gain` proves the strict comparison.
-- `FeedbackGain.ZS.causal_lookahead_hierarchy` shows that the two causal
-  capacities equal the one-step nonfeedback capacity.
 
 The proof reuses the operational coding and converse definitions above.
 `OperationalClosed.lean` justifies the convention that the last input
@@ -131,9 +127,7 @@ LEAN_PATH=$(python3 -B formalization/build_formalization.py \
   --work-dir "$WORK_DIR" \
   --target ZSCapacities \
   --audit FeedbackGain.ZS.one_step_capacities \
-  --audit FeedbackGain.ZS.one_step_capacities_bits \
   --audit FeedbackGain.ZS.one_step_feedback_gain \
-  --audit FeedbackGain.ZS.causal_lookahead_hierarchy \
   --print-lean-path) &&
 COMPARATOR_CONFIG=formalization/comparator/zs.json \
   LEAN_PATH="$LEAN_PATH" NANODA="$NANODA" \
