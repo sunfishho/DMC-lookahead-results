@@ -1,0 +1,957 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks,linktoc=all]{hyperref}
+
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\numberwithin{equation}{section}
+
+\NewCommandCopy{\bareeqref}{\eqref}
+\renewcommand{\eqref}[1]{Eq.~\bareeqref{#1}}
+
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\eps}{\varepsilon}
+\DeclarePairedDelimiter{\set}{\lbrace}{\rbrace}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\CF}{C_1^{\mathrm{fb}}}
+\newcommand{\CN}{C_1^{\mathrm{nf}}}
+\newcommand{\rv}[1]{\mathsf{#1}}
+\newcommand{\rvx}{\rv{x}}
+\newcommand{\rvy}{\rv{y}}
+\newcommand{\rvs}{\rv{s}}
+\newcommand{\rvm}{\rv{m}}
+\newcommand{\rvu}{\rv{u}}
+\newcommand{\pmass}{p}
+\newcommand{\statepmf}{p_{\rvs_i}}
+\newcommand{\outpmf}{p_{\rvy_i}}
+\newcommand{\baroutpmf}{\bar p_{\rvy_i}}
+\newcommand{\refpmf}{q}
+\newcommand{\currentmean}{u_i}
+\newcommand{\nextmean}[1]{u_{i+1}(#1)}
+\newcommand{\posterior}[3][]{p_{\rvs_{i+1}\mid\rvy_i}#1(#2\mid #3)}
+\newcommand{\indep}{\perp\!\!\!\perp}
+
+\hypersetup{pdftitle={On Decidability of Feedback Gains for Capacity with Finite Lookahead for State-Dependent Channels},
+  pdfauthor={Matthew Ho, Abhiram Gorle, Tsachy Weissman}}
+
+\title{On Decidability of Feedback Gains for Capacity with Finite Lookahead for State-Dependent Channels}
+\author{Matthew Ho, Abhiram Gorle, Tsachy Weissman}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct a family of state-dependent discrete memoryless channels. When the encoder has access to the current and next channel states, we prove that the decision problem of whether or not noiseless feedback increases capacity is undecidable.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+We consider state-dependent discrete memoryless channels (DMCs) with i.i.d. states. When the encoder knows only the current and past states, feedback does not increase the Shannon capacity~\cite{Shannon1958,MerhavWeissman2006}. Likewise, when the encoder knows the entire state sequence in advance, both the feedback and the nonfeedback capacity are equivalent to the Gel'fand--Pinsker capacity~\cite{GelfandPinsker1980,MerhavWeissman2006}. Weissman and El Gamal~\cite{WeissmanElGamal2006} asked whether feedback can increase capacity when the encoder has finite positive lookahead. A companion paper~\cite{GorleHoWeissman2026} answers this question affirmatively for the channel studied by Shemuel, Sabag, and Permuter~\cite[Sec.~V-A]{ShemuelSabagPermuter2024}. In this paper, we address the following question: given a particular state-dependent DMC, can we find an algorithm to determine if feedback increases its capacity?
+
+We show that the corresponding decision problem is undecidable even when the encoder knows only one future state. Our proof uses a result of Rote~\cite{Rote2025}, who showed that it is undecidable whether a given probabilistic finite automaton (PFA) accepts some nonempty word with probability strictly greater than $1/18$. In Section~\ref{sec:construction}, we show how to construct, from each instance of Rote's problem, a state-dependent DMC for which feedback strictly increases capacity if and only if such a word exists.
+
+This result bears resemblance to work by Elkouss and P\'erez-Garc\'ia~\cite{ElkoussPerezGarcia2018} showing that certain channels with memory have uncomputable capacities and to work by Grigorescu, Boche, Schaefer, and Poor~\cite{GrigorescuBocheSchaeferPoor2024} showing that the feedback capacity of finite-state channels is in general uncomputable. Relatedly, Li~\cite{Li2023} showed that it is undecidable whether a given network admits a network code over some finite alphabet, and Papailiopoulos~\cite{PapailiopoulosMultiUser} reports related uncomputability results for several multi-user channels, including broadcast channels with noiseless feedback.
+
+\subsection{Notation}\label{sec:notation}
+
+Let $W(\rvy\mid\rvx,\rvs)$ be a state-dependent discrete memoryless channel with i.i.d.\ states independent of the message. At time $i$, the encoder observes $\rvs^{i+1}$, and with noiseless feedback it also observes $\rvy^{i-1}$. The decoder observes only the outputs $\rvy^n$. Write $\CN$ and $\CF$ for the nonfeedback and feedback capacities with one-step state lookahead.
+
+Throughout this paper we use lowercase sans-serif letters (e.g. $\rvx$) to denote random variables, lowercase italic letters to denote realizations of these random variables (e.g. $x$), and calligraphic letters to denote alphabets (e.g. $\cX$). We abbreviate a sequence of $n$ random variables $(\rvx_1, \rvx_2, \ldots, \rvx_n)$ by $\rvx^n$. We let $h$ denote the binary entropy, and take all logarithms to be base 2.
+
+\section{Problem description}\label{sec:construction}
+
+We begin by defining the state alphabet $\cS := \set{-12, \ldots, 13} \setminus \set{-5, -2, -1, 10, 11}$. The states are i.i.d.\ with distribution $\pi := \text{Unif}(\cS)$ and are independent of the message. We define the input alphabet to be $\cX := \cS \cup \set{+, -}$ and the output alphabet to be $\cY := \set{1, \ldots, 6}$.
+
+It suffices to define a Markov kernel $W(\rvy\mid\rvx,\rvs)$ with rational probabilities, as every such kernel may be realized as a DMC. Fix $\eps = 2^{-30}$ and define $a \in \RR^{\cS}$ by $a_s := s$ for each $s \in \cS$. We define $B_1, B_2 \in \QQ^{\cS \times \cS}$ to be matrices with rational entries satisfying $|B_i(j,s)| \le \eps^4$, and whose rows and columns are orthogonal to $\1$ and $a$. The entry $B_i(j,s)$ is in row $j$, indexed by the integer input, and column $s$, indexed by the current state. Define the probability distribution $\refpmf := (1/16, 3/16, 1/4, 1/4, 1/16, 3/16)$. For each state $s \in \cS$, define the entries in $W$ corresponding to the integer inputs $j \in \cS$ and the two inputs $+$ and $-$ by
+\begin{equation}\label{eq:channel-table}
+\begin{aligned}
+  W(i \mid j, s)/\refpmf(i) &= 1 + \eps^2 j + B_i(j,s) \quad (i=1,2)\,,\\
+  W(3 \mid j, s)/\refpmf(3) &= \frac{3}{2} + \eps s + \frac{\eps^3(58-j^2)}{8} + \eps^4 j\bigl(\tfrac{1}{21}-\1_{\set{s=0}}\bigr)\,,\\
+  W(4 \mid j, s)/\refpmf(4) &= \frac{1}{2} - \eps s - \frac{\eps^3(58-j^2)}{8} - \eps^4 j\,,\\
+  W(i \mid j, s)/\refpmf(i) &= 1 - \eps^2 j - \frac{B_1(j,s)+3B_2(j,s)}{4}
+     + \eps^4 j\bigl(\tfrac{20}{21}+\1_{\set{s=0}}\bigr) \quad (i=5,6)\,,\\
+  W(1 \mid \pm,s)/\refpmf(1) &= 1 \pm \bigl(\tfrac12+58\eps^3\bigr)\,,\\
+  W(2 \mid \pm,s)/\refpmf(2) &= 1 \pm \tfrac12\,,\\
+  W(i \mid \pm,s)/\refpmf(i) &= 1 \quad (i=3,4)\,,\\
+  W(5 \mid \pm,s)/\refpmf(5) &= 1 \mp \bigl(\tfrac12+58\eps^3\bigr)\,,\\
+  W(6 \mid \pm,s)/\refpmf(6) &= 1 \mp \tfrac12\,.
+\end{aligned}
+\end{equation}
+We prove the following theorem.
+
+\begin{theorem}\label{thm:main}
+There is no algorithm that takes the rational transition probabilities of a channel in the family~\eqref{eq:channel-table} and correctly decides whether $\CF>\CN$ for every channel in the family.
+\end{theorem}
+
+To prove Theorem~\ref{thm:main}, we reduce the emptiness problem for PFAs, which asks whether there is a word that the PFA accepts with probability greater than a given threshold, to the problem of deciding whether feedback increases capacity. Blondel and Canterini~\cite{BlondelCanterini2003} showed that the emptiness problem for PFAs remains undecidable even when the number of states is fixed and the input alphabet is binary. For our reduction, we use the following result of Rote, stated in terms of products of stochastic matrices.
+
+\begin{theorem}[Rote~{\cite[Theorem~1(c)]{Rote2025}}]\label{thm:rote}
+Given two positive rational column-stochastic matrices $P_1,P_2\in\QQ^{18\times18}$ and a rational probability vector $v\in\QQ^{18}$, it is undecidable whether there exist $k\ge1$ and $i_1,\ldots,i_k\in\set{1,2}$ such that
+\begin{equation*}
+  (P_{i_k}\cdots P_{i_1}v)_1>\frac{1}{18}\,.
+\end{equation*}
+\end{theorem}
+We will show Lemma~\ref{lem:matrix-reduction}, which converts Rote's decision problem into a sign test for products of $B_1,B_2$. Define $C:=D(W(\cdot\mid +,s)\|\refpmf)$. The following propositions, proved in Section~\ref{sec:capacities}, identify $C$ as the nonfeedback capacity and show that feedback exceeds this rate exactly when the matrix sign test succeeds.
+
+\begin{proposition}[Nonfeedback capacity]\label{prop:nf}
+For each channel in the family~\eqref{eq:channel-table}, $\CN = C$.
+\end{proposition}
+
+\begin{proposition}[Feedback capacity]\label{prop:feedback}
+For each channel in the family~\eqref{eq:channel-table}, let $w\in\RR^{\cS}$ have coordinates $w_s:=58-s^2$. Then $\CF>C$ if there exist $k\ge1$ and $i_1,\ldots,i_k\in\set{1,2}$ such that $(B_{i_k}\cdots B_{i_1}w)_0<0$, and $\CF=C$ if not.
+\end{proposition}
+
+Using these results, we prove the main theorem.
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Given $P_1,P_2,v$ as in Theorem~\ref{thm:rote}, compute $B_1,B_2$ using Lemma~\ref{lem:matrix-reduction} and then compute $W$ by~\eqref{eq:channel-table}. Proposition~\ref{prop:nf} gives $\CN=C$. By Proposition~\ref{prop:feedback}, $\CF>C$ if $(B_{i_k}\cdots B_{i_1}w)_0<0$ for some $k\ge1$ and $i_1,\ldots,i_k\in\set{1,2}$, and $\CF=C$ otherwise. By Lemma~\ref{lem:matrix-reduction}, this occurs exactly when a nonempty product of $P_1,P_2$ sends $v$ to a vector with first coordinate above $1/18$. Therefore, an algorithm that decides whether feedback increases capacity would solve Rote's decision problem, proving undecidability.
+\end{proof}
+\section{Reduction from the matrix problem}\label{sec:reduction}
+
+For a word $V=(i_1,\ldots,i_k)$ over $\set{1,2}$, define $P_V:=P_{i_k}\cdots P_{i_1}$ and $B_V:=B_{i_k}\cdots B_{i_1}$ if $k > 0$ and otherwise define these products to be the identity matrix. We now reduce Rote's decision problem involving $P_V$ to a decision problem involving $B_V$.
+
+\begin{lemma}\label{lem:matrix-reduction}
+Let $w \in \QQ^{\cS}$ be the vector with entries $w_s = 58 - s^2$ for $s \in \cS$. From any instance $P_1, P_2, v$ of Theorem~\ref{thm:rote}, one can compute matrices $B_1,B_2\in\QQ^{\cS\times\cS}$ with entries of magnitude at most $\eps^4$ and with rows and columns orthogonal to both $\1$ and $a$, where $a_s=s$. For every nonempty word $V$ over $\set{1,2}$, these matrices satisfy
+\begin{equation}\label{eq:reduction-to-B}
+  (P_V v)_1 > \frac{1}{18} \quad\Longleftrightarrow\quad (B_V w)_0 < 0\,.
+\end{equation}
+\end{lemma}
+Throughout the proof of this lemma, we will write elements of $\QQ^{18}\oplus\QQ$ as pairs $(x,t)$  with $x\in\QQ^{18}$ and $t\in\QQ$.
+\begin{proof}
+ For $i \in \set{1,2}$, define linear maps $A_i$, an initial vector $z$, and a linear functional $\ell$ by
+\begin{equation*}
+  A_i(x, t) := \bigl(P_i(x + t v), 0\bigr)\,, \qquad
+  z := (\mathbf{0}, 58) \in \QQ^{18}\oplus\QQ\,, \qquad
+  \ell((x, t)) := x_1 - \frac{1}{18}\sum_{j=1}^{18} x_j - t\,.
+\end{equation*}
+The first application of $A_i$ to $z$ inserts $58 v$ and applies $P_i$, while every subsequent application acts on $(x, 0)$ by $P_i$ in the first component. Then, for any nonempty word $V = (i_1, \ldots, i_k)$ with $A_V := A_{i_k} \cdots A_{i_1}$, we have $A_V z = (58 P_V v, 0)$. Because $P_V v$ is a probability vector, its entries sum to $1$, so
+\begin{equation*}
+  \ell(A_V z) = 58\bigl((P_V v)_1 - 1/18\bigr)\,.
+\end{equation*}
+In particular, $\ell(A_V z)$ is positive exactly when the left side of~\eqref{eq:reduction-to-B} holds. It therefore suffices to find $B_1, B_2$ such that, for each nonempty word $V$, $(B_Vw)_0$ is a positive multiple of $-\ell(A_V z)$.
+
+Let $U$ be the subspace of $\QQ^{\cS}$ orthogonal to both $\1$ and $a$, which satisfies $\dim U = 19$. By our choice of $\mathcal{S}$, we have that $w \in U$. Because the subspace $\set{u\in U:u_0=0}$ and $\ker\ell$ both have dimension $18$ and $\ell(z)=-w_0=-58$, we may construct a linear isomorphism $L$ between these subspaces and extend to the required $L$ by sending $w$ to $z$.
+
+Then we can define $B_i$ such that $B_i = \rho L^{-1} A_i L$ on $U$ and $B_i = 0$ on $U^\perp$, where $\rho$ is a positive rational scalar such that the elements of $B_i$ are sufficiently small in magnitude. If $k$ is the length of $V$,
+\begin{equation*}
+  -(B_V w)_0=\ell(LB_Vw)=\rho^k\ell(A_Vz)
+  =58\rho^k\bigl((P_Vv)_1-1/18\bigr)\,,
+\end{equation*}
+proving~\eqref{eq:reduction-to-B}.
+\end{proof}
+
+\section{Capacities with and without feedback}\label{sec:capacities}
+
+Define
+\begin{equation}\label{eq:F}
+  F(u):=\tfrac12\bigl[1-h(3/4+\eps u/2)\bigr]\,,\qquad h_0:=58\eps^2\,.
+\end{equation} We use these quantities to find the capacity of the subchannel formed when the input alphabet is restricted to $\set{+,-}$.
+
+\begin{lemma}[Capacity using $+$ and $-$]\label{lem:baseline-capacity}
+The DMC with input alphabet $\set{+,-}$ has capacity $C$, and we may write $C$ explicitly as
+\begin{equation}\label{eq:C}
+  C=\tfrac14 F(h_0)+\tfrac34 F(0)
+   =F(0)+\tfrac14\bigl[F(h_0)-F(0)\bigr]\,.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The output distributions for $+$ and $-$ are independent of the state and average to $\refpmf$. By~\eqref{eq:channel-table}, swapping outputs $1$ and $5$ and outputs $2$ and $6$ exchanges the two distributions and preserves the average $\refpmf$. Both distributions therefore have divergence $C$ from $\refpmf$. For any input distribution on $\set{+,-}$,
+\begin{equation*}
+  I(\rvx;\rvy)=\EE_{\rvx}\bigl[D(W(\cdot\mid \rvx,s)\|\refpmf)\bigr]-D(\pmass_{\rvy}\|\refpmf)=C-D(\pmass_{\rvy}\|\refpmf)\le C\,,
+\end{equation*}
+with equality when the two inputs are equiprobable. Because this does not use information about state, Shannon's noisy-channel theorem proves that the capacity is exactly $C$.
+
+It remains to compute $C$. For input $+$, outputs $3$ and $4$ have probabilities $\refpmf(3)$ and $\refpmf(4)$, respectively. Grouping the remaining outputs into the pairs $\set{1,5}$ and $\set{2,6}$, we have
+\begin{align*}
+  W(1\mid +,s)+W(5\mid +,s)&=\refpmf(1)+\refpmf(5)=\tfrac18\,,\\
+  W(2\mid +,s)+W(6\mid +,s)&=\refpmf(2)+\refpmf(6)=\tfrac38\,.
+\end{align*}
+Under $\refpmf$, the two outputs in each pair are equally likely. Under input $+$, the conditional probabilities of the first output in each pair are
+\begin{align*}
+  \frac{W(1\mid +,s)}{1/8}
+  &=\tfrac12\bigl(\tfrac32+58\eps^3\bigr)=\tfrac34+\eps h_0/2\,,\\
+  \frac{W(2\mid +,s)}{3/8}
+  &=\tfrac12\cdot\tfrac32=\tfrac34\,.
+\end{align*}
+By the chain rule for divergence,
+\begin{align*}
+  C &= \tfrac18\bigl[1-h(3/4+\eps h_0/2)\bigr]+\tfrac38\bigl[1-h(3/4)\bigr]\\
+    &= \tfrac14 F(h_0)+\tfrac34 F(0)\,.\qedhere
+\end{align*}
+\end{proof}
+
+This shows that $\CF \ge \CN \ge C$.
+
+\subsection{Overview of the proofs}\label{sec:proof-strategy}
+
+To prove Propositions~\ref{prop:nf} and~\ref{prop:feedback}, it remains to show that $\CN=C$ and that $\CF>C$ if and only if some word $V$ satisfies $(B_Vw)_0<0$.
+
+Both proofs compare the distribution of the outputs for a fixed message with $\refpmf^{\otimes n}$, the distribution obtained by choosing $+$ and $-$ independently and with equal probability at each use. By the chain rule for KL divergence,
+\begin{equation*}
+  D(\pmass_{\rvy^n}\|\refpmf^{\otimes n})
+  =\sum_{i=1}^n\EE\bigl[D(\pmass_{\rvy_i\mid\rvy^{i-1}}\|\refpmf)\bigr]\,.
+\end{equation*}
+If a feedback strategy using only states within the block makes this sum exceed $nC$, we show in the \hyperref[proof:feedback-achievability]{achievability proof of Proposition~\ref*{prop:feedback}} that we can use it together with the $+$ and $-$ inputs to communicate at a rate above $C$. Conversely, in Section~\ref{sec:capacity-upper-bounds} we show that to upper-bound capacity by $C$, it suffices to bound this sum by $nC$ for every message and every admissible encoder.
+
+The difficulty of the analysis stems from the dependence of the divergence at time $i+1$ on the choice of input at time $i$. For instance, suppose we send $\rvx_1=\rvs_2$ and $\rvx_2=\rvs_3$. As we show in Lemma~\ref{lem:correct}, the first use gives a divergence of $F(0)<C$. If the first output is $1$ or $2$, the conditional mean of $\rvs_2$ is $h_0$ and the divergence on the second use is $F(h_0)>C$. With feedback, the encoder can use the first output to decide whether to send $\rvs_3$ or switch to $+$.
+
+We account for this dependence using the potential method from amortized analysis~\cite{Tarjan1985}. Let $\statepmf$ denote the conditional distribution of $\rvs_i$ given $\rvy^{i-1}$. To each summand we add the expected change in a function $\Phi$ of this distribution, which we will call the expected \emph{adjusted divergence}. Since the changes in potential telescope,
+\begin{align*}
+  D(\pmass_{\rvy^n}\|\refpmf^{\otimes n})
+  &=\sum_{i=1}^n\EE\Bigl[D(\pmass_{\rvy_i\mid\rvy^{i-1}}\|\refpmf)
+     +\Phi(\pmass_{\rvs_{i+1}})-\Phi(\statepmf)\Bigr]\\
+  &\quad+\Phi(\pmass_{\rvs_1})-\EE[\Phi(\pmass_{\rvs_{n+1}})]\,.
+\end{align*}
+
+\emph{Feedback achievability.} Suppose $(B_Vw)_0<0$ for some word $V$. We construct a feedback strategy and choose a potential for which the expected adjusted divergence is at least $C$ at each use. With positive probability, the first output is $3$ and the next $|V|$ outputs spell $V$. On this event, the expected adjusted divergence at the following use strictly exceeds $C$. For sufficiently long blocks, this gain exceeds the expected increase in potential over the block.
+
+\emph{Nonfeedback converse.} Without feedback, fixing the message and past states fixes the current encoding table. We can therefore average over past outputs while keeping this table fixed. We show that a potential depending only on the conditional mean of the state suffices to bound the expected adjusted divergence by $C$.
+
+\emph{Feedback converse.} With feedback, the encoder may choose a different table for each past output history. We therefore bound the expected adjusted divergence by $C$ for each such history. To do so, we choose a potential that accounts for all possible subsequent products of $B_1$ and $B_2$. Here, the assumption that $(B_Vw)_0\ge 0$ for every word $V$ ensures that the gain in rate used in the achievability proof cannot occur in this case. We note that our use of Bellman inequalities to upper-bound feedback capacity is similar to the approach of Huleihel et al.~\cite{HuleihelEtAl2025}.
+
+\subsection{Feedback achievability}
+
+With one-step lookahead, the encoder is able to send $\rvx_i=\rvs_{i+1}$. Observing $\rvy_i$ can then change the probabilities of the possible values of $\rvs_{i+1}$ from the perspective of the decoder. We choose the channel so that, after an initial output $3$, each output $1$ or $2$ applies the corresponding matrix $B_1$ or $B_2$ to a vector represented in those probabilities. When that sequence of matrices gives a solution to Rote's decision problem, a subsequent output $3$ would change the state distribution in a way the encoder can exploit on the following use.
+
+We now outline the encoder's strategy in more detail. At some point of the communication, let the decoder's belief of what the current state $\rvs_i$ is conditioned on past outputs be the probability distribution $\statepmf$. Let $\currentmean:=\EE_{\statepmf}[\rvs_i]$. The next state, $\rvs_{i+1}$, is independent of $\rvs_i$ and all past outputs and is uniformly distributed on $\cS$. Our strategy for the encoder will be to send $\rvs_{i+1}$ while $\currentmean \ge 0$, and then permanently switch to sending $+$ if $\currentmean < 0$. Over a block of length $n$, we will show that if there does exist a word $V$ corresponding to a solution of Rote's problem, this will yield an output distribution $\pmass_{\rvy^n}$ satisfying $D(\pmass_{\rvy^n} \| \refpmf^{\otimes n}) > nC$ and prove why this implies that we can achieve rates strictly greater than $C$.
+
+\begin{lemma}[A block with divergence above the baseline]\label{lem:feedback-block}
+If $(B_Vw)_0<0$ for some word $V$, then for some $n$ there is a deterministic feedback strategy with one-step lookahead that induces an output distribution satisfying
+\begin{equation*}
+  D(\pmass_{\rvy^n}\|\refpmf^{\otimes n})>nC\,,
+\end{equation*}
+where the encoder only uses channel states from inside the block.
+\end{lemma}
+
+To prove Lemma~\ref{lem:feedback-block}, we first determine how sending the next state affects the conditional distribution of that state at the decoder. Recall that $\pi = \text{Unif}(\cS)$. Fix a past output history $\rvy^{i-1}=y^{i-1}$, and let $\statepmf$ and $\outpmf$ denote the distributions of $\rvs_i$ and $\rvy_i$ conditioned on this history, respectively. After observing $\rvy_i=y$, the decoder's distribution for $\rvs_{i+1}$ is $\posterior{\cdot}{y}:=\pmass_{\rvs_{i+1}\mid \rvy^i=(y^{i-1},y)}$. Let $\nextmean{y}:=\EE_{\posterior{\cdot}{y}}[\rvs_{i+1}]$.
+
+For the current state distribution $\statepmf$ with mean $\currentmean$, we define the potential function
+\begin{equation*}
+  \Phi_0(\statepmf):=\max\set{F(0),F(\currentmean)}\,,
+\end{equation*}
+where $F$ is defined in~\eqref{eq:F}. The choice of $\Phi_0$ is motivated by the following lemma, which shows that whenever our strategy sends the next state we have $\Phi_0(\statepmf)=D(\outpmf\|\refpmf)$.
+
+\begin{lemma}\label{lem:correct}
+Suppose the encoder sends $\rvx_i=\rvs_{i+1}$. We have that
+\begin{equation*}
+  \frac{\outpmf(y)}{\refpmf(y)}=
+  \begin{cases}
+    1 & y\in\set{1,2,5,6}\,,\\
+    \frac32+\eps \currentmean & y=3\,,\\
+    \frac12-\eps \currentmean & y=4\,.
+  \end{cases}
+\end{equation*}
+In particular, $D(\outpmf\|\refpmf)=F(\currentmean)$. Let $w$ be the vector from Lemma~\ref{lem:matrix-reduction}. The posteriors satisfy
+\begin{align}
+  \posterior{\cdot}{y} - \pi &= \frac{\eps^2 a + B_y(\statepmf - \pi)}{21}\,, \qquad \nextmean{y} = h_0 && (y = 1, 2)\,, \label{eq:post12}\\
+  \outpmf(3)(\posterior{\cdot}{3} - \pi) &= \frac{1}{84}\bigl[\eps^3 w/8 + \eps^4(\tfrac{1}{21} - \statepmf(0)) a\bigr]\,, \label{eq:post3}
+\end{align}
+with next-state means
+\begin{equation}\label{eq:u34}
+  \outpmf(3) \nextmean{3} = \frac{58 \eps^4}{4}\bigl(\tfrac{1}{21} - \statepmf(0)\bigr)\,, \qquad
+  \outpmf(4) \nextmean{4} = -\frac{58 \eps^4}{4}\,.
+\end{equation}
+Define the contribution of output $3$ to the expected potential above $F(0)$ by
+\begin{equation*}
+  g(\statepmf) := \outpmf(3)\bigl[F((\nextmean{3})_+) - F(0)\bigr]\,.
+\end{equation*}
+Then
+\begin{equation}\label{eq:phi0-gain}
+  \EE\bigl[\Phi_0(\posterior{\cdot}{\rvy_i})\bigr] = C + g(\statepmf)\,, \qquad 0 \le g(\statepmf) < \frac{\eps^5}{2}\,, \qquad
+  g(\statepmf) > 0 \iff \statepmf(0) < \frac{1}{21}\,.
+\end{equation}
+\end{lemma}
+The proof is in Appendix~\ref{app:next-state}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:feedback-block}]
+Fix a word $V$ with $(B_V w)_0 < 0$. Under the strategy above, let $\statepmf$ denote the posterior distribution of $\rvs_i$ given $\rvy^{i-1}$, starting at $\pmass_{\rvs_1} = \pi$ (which the encoder tracks from the strategy and past outputs). For any blocklength $m$, applying the chain rule for KL divergence and telescoping $\Phi_0$ gives
+\begin{equation*}
+  D(\pmass_{\rvy^m} \| \refpmf^{\otimes m})
+  = \sum_{i=1}^m \EE\Bigl[D(\pmass_{\rvy_i \mid \rvy^{i-1}} \| \refpmf) + \Phi_0(\pmass_{\rvs_{i+1}}) - \Phi_0(\statepmf)\Bigr]
+    - \EE\bigl[\Phi_0(\pmass_{\rvs_{m+1}}) - F(0)\bigr]\,.
+\end{equation*}
+
+We show that the sum of the expected adjusted divergences is at least $mC+\delta$ for all sufficiently large $m$, where $\delta>0$ is independent of $m$. The excess comes from the use immediately following the output prefix $3,V$, which occurs with positive probability. We then show that the terminal correction $\EE[\Phi_0(\pmass_{\rvs_{m+1}})-F(0)]$ tends to zero. Together, these bounds yield $D(\pmass_{\rvy^m}\|\refpmf^{\otimes m})>mC$ for sufficiently large $m$.
+
+We first evaluate each summand on the right-hand side. While the encoder is still sending $\rvx_i = \rvs_{i+1}$, the current mean $u_i = \EE_{\statepmf}[\rvs_i]$ is nonnegative, so $\Phi_0(\statepmf) = F(\EE_{\statepmf}[\rvs_i])$ equals the current divergence $D(\pmass_{\rvy_i \mid \rvy^{i-1}} \| \refpmf)$ by Lemma~\ref{lem:correct}. 
+The contribution conditional on $\rvy^{i-1}$ is
+\begin{align*}
+ &D(\pmass_{\rvy_i\mid \rvy^{i-1}}\|\refpmf)
+   +\EE[\Phi_0(\pmass_{\rvs_{i+1}})\mid \rvy^{i-1}]-\Phi_0(\statepmf)\\
+ &\qquad=F(u_i)+C+g(\statepmf)-F(u_i)=C+g(\statepmf)\ge C\,.
+\end{align*}
+On the other hand, when $u_i < 0$, we have that $\Phi_0(\statepmf) = F(0)$, and switching to $+$ yields divergence $D(\pmass_{\rvy_i \mid \rvy^{i-1}} \| \refpmf) = C$. Because the output distribution conditioned on $\rvx_i = +$ is independent of $\rvs$, the decoder gains no information about the next state and $\pmass_{\rvs_{i+1}} = \pi$. Therefore, the first use of $+$ and every subsequent use contribute exactly $C$:
+\begin{align*}
+ &D(\pmass_{\rvy_i\mid \rvy^{i-1}}\|\refpmf)
+   +\EE[\Phi_0(\pmass_{\rvs_{i+1}})\mid \rvy^{i-1}]-\Phi_0(\statepmf)\\
+ &\qquad=C+F(0)-F(0)=C\,.
+\end{align*}
+
+Suppose the first output is $\rvy_1 = 3$ and the next $|V|$ outputs spell $V$. The first output leaves $u_2 = 0$ by~\eqref{eq:u34}, and the encoder keeps sending the next state on this prefix as each output in $V$ keeps the mean at $u_i>0$ for $i > 2$ by~\eqref{eq:post12}. By~\eqref{eq:phi0-gain}, the contribution $C+g(\statepmf)$ exceeds $C$ exactly when $\statepmf(0)<1/21$, so it suffices to track how the prefix $3,V$ changes the probability of state $0$.
+
+After the initial output $\rvy_1 = 3$, \eqref{eq:post3} shows that $\pmass_{\rvs_2}-\pi$ is a positive multiple of $w$ as $\pmass_{\rvs_1}(0)=1/21$. By~\eqref{eq:post12}, each output $y$ in $V$ multiplies the deviation from $\pi$ by $B_y/21$ and adds a multiple of $a$. 
+Then, because $B_i a = 0$ for $i = 1,2$, the added multiple of $a$ term is cancelled each time we take the next product. The multiple of $a$ term added after the final output does not contribute to the coordinate indexed by $0$ because $a_0 = 0$. 
+We therefore have that
+\begin{equation*}
+  \pmass_{\rvs_{|V|+2}}(0)-\frac{1}{21}
+    =\frac{(B_V(\pmass_{\rvs_2}-\pi))_0}{21^{|V|}}<0\,.
+\end{equation*}
+This shows $g(\pmass_{\rvs_{|V|+2}})>0$ on the use immediately after the prefix.
+
+Because every entry of the channel is strictly positive, this output prefix occurs with positive probability. Let $\delta>0$ be the probability of this prefix of outputs occurring multiplied by the value of $g(\pmass_{\rvs_{|V|+2}})$ on such a prefix. We can bound, for all $m\ge |V|+2$,
+\begin{equation*}
+  D(\pmass_{\rvy^m} \| \refpmf^{\otimes m})
+  \ge mC + \delta - \EE\bigl[\Phi_0(\pmass_{\rvs_{m+1}}) - F(0)\bigr]\,.
+\end{equation*}
+It remains to show that the expectation term goes to $0$. On each trajectory where the encoder is still sending the next state, output $\rvy_i = 4$ has probability at least $1/12$ of occurring and forces the encoder to start only sending $\rvx = +$ for all future uses in the block by~\eqref{eq:u34}. Therefore, the probability that the encoder is still sending the next state at use $m+1$ is at most $(11/12)^m$. If the encoder has switched to sending $\rvx=+$, we have $\Phi_0(\pmass_{\rvs_{m+1}})=F(0)$. By boundedness of $\Phi_0$, $\EE[\Phi_0(\pmass_{\rvs_{m+1}}) - F(0)] \to 0$ as $m \to \infty$. Choosing $m$ sufficiently large therefore yields $D(\pmass_{\rvy^m} \| \refpmf^{\otimes m}) > mC$.
+
+Finally, append one channel use where the encoder sends $+$ at time $n = m + 1$. This adds exactly $C$ to the block divergence (giving $D(\pmass_{\rvy^n} \| \refpmf^{\otimes n}) > nC$). The first $m$ inputs use states only up to $\rvs_{m+1}=\rvs_n$, and the appended input $+$ ignores $\rvs_{n+1}$, so no states from outside the block are used in this scheme.
+\end{proof}
+
+\phantomsection\label{proof:feedback-achievability}
+\begin{proof}[Proof of Proposition~\ref{prop:feedback}, achievability]
+Let $\lambda \in (0,1)$, and let $\rvu$ index the strategy used in an $n$-use block. Assign probability $\lambda$ to $\rvu=*$, which selects the feedback strategy from Lemma~\ref{lem:feedback-block}, and assign probability $(1-\lambda)2^{-n}$ to each $\rvu=u$ with $u\in\set{+,-}^n$, which selects the fixed input sequence $u$. Let $\pmass_*$ be the output distribution under the feedback strategy and let $\Delta:=D(\pmass_*\|\refpmf^{\otimes n})-nC>0$. Every fixed sequence of $+$ and $-$ inputs induces an output distribution with divergence $nC$ from $\refpmf^{\otimes n}$, and the uniform average of those output distributions is $\refpmf^{\otimes n}$. Therefore, the marginal output distribution is $\pmass_{\rvy^n}=(1-\lambda)\refpmf^{\otimes n}+\lambda \pmass_*$.
+Using the golden formula~\cite[Corollary~4.2]{PolyanskiyWu2025},
+\begin{align*}
+  I(\rvu;\rvy^n)
+  &=\EE_{\rvu}\bigl[D(\pmass_{\rvy^n\mid \rvu}\|\refpmf^{\otimes n})\bigr]-D(\pmass_{\rvy^n}\|\refpmf^{\otimes n})\\
+  &=nC+\lambda\Delta-D(\pmass_{\rvy^n}\|\refpmf^{\otimes n})\,.
+\end{align*}
+Since $\pmass_{\rvy^n}-\refpmf^{\otimes n}=\lambda(\pmass_*-\refpmf^{\otimes n})$, the chi-square upper bound for KL divergence proves
+\begin{equation*}
+  D(\pmass_{\rvy^n}\|\refpmf^{\otimes n})
+  \le \frac{\lambda^2}{\ln 2}\chi^2(\pmass_*\|\refpmf^{\otimes n})\,.
+\end{equation*}
+For sufficiently small $\lambda$, we therefore know that $I(\rvu; \rvy^n) > nC$. Since each strategy uses only the states and feedback within its block, the channel from $\rvu$ to $\rvy^n$ is memoryless across blocks (see also~\cite[Sec.~V]{Kramer2014}). By Shannon's channel coding theorem, any rate $R<I(\rvu;\rvy^n)$ is achievable in bits per block. A code for $k$ blocks uses the original channel $kn$ times and has the same probability of error, so it achieves rate $R/n$ in bits per channel use. Therefore, $\CF\ge I(\rvu;\rvy^n)/n>C$.
+\end{proof}
+
+\noindent\emph{Remark.} The existence of a distribution on $\rvu$ for which $I(\rvu;\rvy^n)>nC$ also follows directly from the saddle point theorem~\cite[Theorem~5.4]{PolyanskiyWu2025}. The uniform distribution on $\set{+,-}^n$ gives mutual information $nC$ and induces the output distribution $\refpmf^{\otimes n}$. If it were capacity-achieving, we would have $D(\pmass_*\|\refpmf^{\otimes n})\le nC$, contradicting Lemma~\ref{lem:feedback-block}. However, this argument is nonconstructive.
+
+% Alternative proof using the saddle point theorem
+% \begin{proof}[Proof of Proposition~\ref{prop:feedback}, achievability]
+% Let $n$ be as in Lemma~\ref{lem:feedback-block}, and let $\rvu$ index the strategy used in an $n$-use block. For $u\in\set{+,-}^n$, $\rvu=u$ selects the fixed input sequence $u$, while $\rvu=*$ selects the feedback strategy from the lemma. Let $\pmass_*$ be the output distribution under the feedback strategy. Since each strategy uses only the states and feedback within its block, the channel from $\rvu$ to $\rvy^n$ is memoryless across blocks (see also~\cite[Sec.~V]{Kramer2014}).
+%
+% Suppose we assign probability $2^{-n}$ to each $\rvu=u$ with $u\in\set{+,-}^n$ and probability zero to $\rvu=*$. Every fixed sequence of $+$ and $-$ inputs induces an output distribution with divergence $nC$ from $\refpmf^{\otimes n}$, and the uniform average of those output distributions is $\refpmf^{\otimes n}$. Therefore, $\pmass_{\rvy^n}=\refpmf^{\otimes n}$ and $I(\rvu;\rvy^n)=nC$.
+%
+% If this distribution on $\rvu$ achieved capacity, the saddle point theorem~\cite[Theorem~5.4]{PolyanskiyWu2025} would imply that the output distribution under each strategy has divergence at most $nC$ from $\refpmf^{\otimes n}$, including the strategy to which we assigned probability zero. In particular, we would have
+% \begin{equation*}
+%   D(\pmass_*\|\refpmf^{\otimes n})\le nC\,,
+% \end{equation*}
+% contradicting Lemma~\ref{lem:feedback-block}. Therefore, there exists a distribution on $\rvu$ for which $I(\rvu;\rvy^n)>nC$.
+%
+% By Shannon's channel coding theorem, any rate $R<I(\rvu;\rvy^n)$ is achievable in bits per block. A code for $k$ blocks uses the original channel $kn$ times and has the same probability of error, so it achieves rate $R/n$ in bits per channel use. Therefore, $\CF\ge I(\rvu;\rvy^n)/n>C$.
+% \end{proof}
+
+\subsection{Capacity upper bounds}\label{sec:capacity-upper-bounds}
+
+We show that the nonfeedback capacity is at most $C$ and that the same upper bound holds with feedback if $(B_Vw)_0\ge 0$ for all words $V$. For both converses, we will show the bound $D(\pmass_{\rvy^n\mid \rvm=m}\|\refpmf^{\otimes n})\le nC$ for every message $m$. This upper bound on KL divergence implies the desired conclusion, as the golden formula~\cite[Corollary~4.2]{PolyanskiyWu2025} shows
+\begin{equation*}
+  I(\rvm;\rvy^n)\le \EE_{\rvm}\bigl[D(\pmass_{\rvy^n\mid \rvm}\|\refpmf^{\otimes n})\bigr]\le nC\,,
+\end{equation*}
+and Fano's inequality implies that any achievable rate is at most $C$.
+
+We first establish the one-use bounds needed in both converses.
+
+\subsubsection{Divergence bounds for one channel use}
+
+The next lemma bounds the divergence between the output distribution and $\refpmf$ as well as the sum of this divergence and the expected change in $\Phi_0$.
+
+\begin{lemma}[Divergence bounds for deterministic encoding tables]\label{lem:other}
+Fix a past output history and let $\statepmf$ be the conditional distribution of $\rvs_i$ with mean $\currentmean$. Suppose that $\statepmf(s)\ge\pi(s)/6$ for every $s\in\cS$. The next state $\rvs_{i+1}$ is independent of $\rvs_i$ and has distribution $\pi$.
+
+Suppose the encoder sends $\rvx_i=j(\rvs_i,\rvs_{i+1})$ for some $j\colon\cS^2\to\cX$. As in Lemma~\ref{lem:correct}, write $\outpmf$ for the output distribution and $\posterior{\cdot}{y}$ for the distribution of $\rvs_{i+1}$ after observing $\rvy_i=y$. Then the following hold.
+\begin{enumerate}
+  \item If $j$ takes values only in $\cS$, then
+  \begin{align}
+    D(\outpmf\|\refpmf)
+    &= F(\currentmean)-\frac{1}{8}\eps^2 F'(0)\EE[\rvx_i^2-58]+O(\eps^4)\,, \label{eq:raw-int}\\
+    D(\outpmf\|\refpmf)+\EE\bigl[\Phi_0(\posterior{\cdot}{\rvy_i})\bigr]-\Phi_0(\statepmf)
+    &\le C-\frac{1}{8}\eps^2 F'(0)\min_{\omega=\pm1}\EE[(\rvx_i-\omega \rvs_{i+1})^2]+O(\eps^4)\,. \label{eq:adj-int}
+  \end{align}
+  The error bounds are uniform in $\statepmf$ and $j$. If $j(s,t)\ne t$ for some pair $(s,t)$, then the left-hand side of~\eqref{eq:adj-int} is strictly less than $C-\eps^5$.
+  \item If $j$ uses inputs from more than one of $\set{+}$, $\set{-}$, and $\cS$, then
+  \begin{equation*}
+    D(\outpmf\|\refpmf)\le C-2^{-18}\,,\qquad
+    D(\outpmf\|\refpmf)+\EE\bigl[\Phi_0(\posterior{\cdot}{\rvy_i})\bigr]-\Phi_0(\statepmf)\le C-2^{-18}\,.
+  \end{equation*}
+  \item If $j$ is constant with value $+$ or $-$, then $D(\outpmf\|\refpmf)=C$ and $\posterior{\cdot}{y}=\pi$ for every $y$.
+\end{enumerate}
+\end{lemma}
+The proof is in Appendix~\ref{app:other-inputs}. We condition on a fixed message $\rvm=m$. To apply Lemma~\ref{lem:other}, we verify $\statepmf(s)\ge\pi(s)/6$ for $\statepmf=\pmass_{\rvs_i\mid \rvy^{i-1}}$ in the feedback converse and for $\statepmf=\pmass_{\rvs_i\mid \rvs^{i-1},\rvy^{i-1}}$ in the nonfeedback converse.
+
+At $i=1$ we have $\statepmf=\pi$. For $i\ge2$, one-step lookahead allows the outputs through $\rvy_{i-2}$ to depend only on states through $\rvs_{i-1}$, so $\rvs_i$ is uniform conditional on $\rvy^{i-2}$. Our earlier bounds $\refpmf(\rvy)/3\le W(\rvy\mid\rvx,\rvs)\le 2\refpmf(\rvy)$ from~\eqref{eq:channel-table} also hold for the probability of $\rvy_{i-1}=y$ after averaging over the possible inputs and states. Therefore, after conditioning on $\rvy_{i-1}=y$, Bayes' rule gives
+\begin{equation}\label{eq:state-posterior-floor}
+  \statepmf(s)
+  =\pi(s)\frac{\PP(\rvy_{i-1}=y\mid \rvs_i=s,\rvy^{i-2})}{\PP(\rvy_{i-1}=y\mid \rvy^{i-2})}
+  \ge\pi(s)\frac{\refpmf(y)/3}{2\refpmf(y)}
+  =\frac{\pi(s)}6\,.
+\end{equation}
+The same bound holds when we also condition on $\rvs^{i-1}$ in the nonfeedback case, since $\rvs_i$ is still uniform before conditioning on $\rvy_{i-1}$.
+
+\subsubsection{Nonfeedback capacity}
+We first determine the capacity in the case where there is no feedback. To prove the converse, we use $F$ as our potential function.
+\begin{proof}[Proof of Proposition~\ref{prop:nf}]
+Lemma~\ref{lem:baseline-capacity} shows that $\CN\ge C$. For the converse, condition on a fixed message $\rvm=m$. For a deterministic encoder, fixing $\rvs^{i-1}=s^{i-1}$ then fixes the encoding table $j\colon\cS^2\to\cX$ used at time $i$.
+
+Let $\statepmf=\pmass_{\rvs_i\mid \rvs^{i-1},\rvy^{i-1}}$ be our distribution over states for channel use $i$ conditioned on past history and let the mean value of $\rvs_i$ be $u_i := \EE_{\statepmf}[\rvs_i]$. The sum of the expected changes in $F(u_i)$ is $\EE[F(u_{n+1})]-F(0)\ge 0$, since $u_1=0$, $\EE[u_{n+1}]=0$, and $F$ is convex. Then
+\begin{align*}
+  D(\pmass_{\rvy^n}\|\refpmf^{\otimes n})
+  &= \sum_{i=1}^n \EE\bigl[D(\pmass_{\rvy_i\mid \rvy^{i-1}}\|\refpmf)\bigr] \\
+  &\overset{\text{convexity}}{\le} \sum_{i=1}^n \EE\bigl[D(\pmass_{\rvy_i\mid \rvs^{i-1},\rvy^{i-1}}\|\refpmf)\bigr] \\
+  &\le \sum_{i=1}^n \EE\bigl[D(\pmass_{\rvy_i\mid \rvs^{i-1},\rvy^{i-1}}\|\refpmf)+F(u_{i+1})-F(u_i)\bigr]\,.
+\end{align*}
+We now fix $\rvs^{i-1}$ and show that the expression in brackets has conditional expectation at most $C$ for all encoding tables. We apply Lemma~\ref{lem:other} to $\statepmf$, which satisfies $\statepmf(s)\ge\pi(s)/6$ by the preceding calculation. There are three cases: either 
+\begin{enumerate}
+  \item the encoding table only has integer inputs,
+  \item the encoding table has inputs from more than one of the following sets: integers, $\set{+}$, and $\set{-}$,
+  \item the encoding table only has $+$ inputs or the encoding table only has $-$ inputs.
+\end{enumerate}
+We analyze these cases separately.
+
+\emph{Only integer inputs.} By~\eqref{eq:raw-int-error},
+\begin{equation*}
+  D(\pmass_{\rvy_i \mid \rvs^{i-1}, \rvy^{i-1}} \| \refpmf) - F(u_i)
+  \le \frac{58}{8}\eps^2 F'(0) + 2^{11}\eps^4\,.
+\end{equation*}
+To bound $\EE[F(u_{i+1}) \mid \rvs^{i-1}]$, apply Taylor's theorem at $0$ together with $F'' \le 2\eps^2$ from~\eqref{eq:F-deriv}:
+\begin{equation*}
+  F(u_{i+1}) \le F(0) + F'(0)u_{i+1} + \eps^2 u_{i+1}^2\,.
+\end{equation*}
+Conditioned on $(\rvs^i, \rvy^{i-1})$, the state $\rvs_{i+1}$ is uniform, so $\EE[u_{i+1} \mid \rvs^i, \rvy^{i-1}] = 0$ and the linear term vanishes upon averaging over $\rvy_i$. By~\eqref{eq:nf-posterior-mean-bound}, the quadratic term is at most $\eps^2(2^{11}\eps^2)^2 = 2^{22}\eps^6$. Averaging over $\rvs_i$ and $\rvy^{i-1}$ given $\rvs^{i-1}$ therefore yields
+\begin{align*}
+  &\EE\bigl[D(\pmass_{\rvy_i \mid \rvs^{i-1}, \rvy^{i-1}} \| \refpmf) + F(u_{i+1}) - F(u_i) \bigm| \rvs^{i-1}\bigr]\\
+  &\qquad\le F(0) + \frac{58}{8}\eps^2 F'(0) + 2^{11}\eps^4 + 2^{22}\eps^6.
+\end{align*}
+To verify that this last term is less than $C$, note that~\eqref{eq:C} and convexity of $F$ give
+\begin{equation*}
+  C - F(0) = \frac{1}{4}\bigl[F(58\eps^2) - F(0)\bigr] \ge \frac{58}{4}\eps^2 F'(0)\,.
+\end{equation*}
+Since $F'(0) \ge \eps/4$ by~\eqref{eq:F-deriv}, we have
+\begin{equation*}
+  2^{11}\eps^4 + 2^{22}\eps^6 < \frac{58}{32}\eps^3 \le \frac{58}{8}\eps^2 F'(0)
+\end{equation*}
+at $\eps = 2^{-30}$. Adding $F(0) + \frac{58}{8}\eps^2 F'(0)$ to both sides yields $F(0) + \frac{58}{8}\eps^2 F'(0) + 2^{11}\eps^4 + 2^{22}\eps^6 < C$.
+
+\emph{More than one input type.} Lemma~\ref{lem:other} proves that $D(\pmass_{\rvy_i \mid \rvs^{i-1}, \rvy^{i-1}} \| \refpmf) \le C - 2^{-18}$. Since $F'(u) \le \eps/2$ over the range of possible state means by~\eqref{eq:F-deriv}, we have $|F(u_{i+1}) - F(u_i)| \le 14\eps < 2^{-18}$, so the adjusted contribution remains strictly below $C$.
+
+\emph{Only $+$ or $-$ inputs.} For each input, $D(\outpmf \| \refpmf) = C$ and $u_{i+1} = 0$ because $\rvy_i$ is independent of $\rvs_{i+1}$. Since the choice of encoding table is fixed by $\rvs^{i-1}$, we may average over $\rvy^{i-1}$ conditioned on $\rvs^{i-1}$. Then, because $\EE[u_i \mid \rvs^{i-1}] = 0$ and $F$ is convex, Jensen's inequality gives $\EE[F(u_i) \mid \rvs^{i-1}] \ge F(0)$, so the conditional expected contribution is at most $C$.
+
+Combining all three cases and summing proves that $D(\pmass_{\rvy^n}\|\refpmf^{\otimes n})\le nC$ for the fixed message and therefore that $\CN = C$.
+\end{proof}
+
+\subsubsection{Feedback capacity}
+
+We show in this section that if no word $V$ satisfies $(B_V w)_0 < 0$, then $\CF = C$. We use the potential function $\Phi$ which accounts for all matrix products starting from $\statepmf$, the current conditional distribution of $\rvs_i$:
+\begin{equation}\label{eq:b-Phi}
+  b(\statepmf) := \sup_{V \in \set{1,2}^*} \bigl(-(B_V(\statepmf - \pi))_0\bigr)_+\,, \qquad
+  \Phi(\statepmf) := \max\set[\big]{F(0),\, F(\currentmean) + \tfrac{58}{4}\eps^5 b(\statepmf)}\,,
+\end{equation}
+where~$\currentmean = \EE_{\statepmf}[\rvs_i]$. We now prove the following lemma.
+
+\begin{lemma}\label{lem:fb-one-use}
+Suppose~$(B_V w)_0 \ge 0$ for every word~$V$ over~$\set{1,2}$. Let~$\statepmf$ be a distribution on~$\cS$ with~$\statepmf(s) \ge \pi(s)/6$ for all~$s \in \cS$. Then every deterministic encoding table~$j \colon \cS^2 \to \cX$ satisfies
+\begin{equation*}
+  D(\outpmf \| \refpmf) + \EE\bigl[\Phi(\posterior{\cdot}{\rvy_i})\bigr] - \Phi(\statepmf) \le C\,.
+\end{equation*}
+\end{lemma}
+
+\begin{proof}
+Since~$w_0 = 58 > 0$, the hypothesis~$(B_V w)_0 \ge 0$ holds for the empty word~$V = \varnothing$. There are three cases:
+\begin{enumerate}
+  \item $j(s,t)=t$ for every state pair $(s,t)$,
+  \item $j(s,t)\ne t$ for some state pair $(s,t)$ and $j$ is neither identically $+$ nor identically $-$,
+  \item $j$ is identically $+$ or identically $-$.
+\end{enumerate}
+
+\emph{Always sending the next state.} For~$y \in \set{1,2}$, \eqref{eq:post12} together with~$B_1 a = B_2 a = 0$ and~$a_0 = 0$ give
+\begin{equation*}
+  (B_V(\posterior{\cdot}{y} - \pi))_0 = \frac{(B_V B_y(\statepmf - \pi))_0}{21}
+\end{equation*}
+for every~$V \in \set{1,2}^*$. Each product on the right appears in the supremum defining~$b(\statepmf)$, so~$b(\posterior{\cdot}{y}) \le b(\statepmf)/21 \le b(\statepmf)$. For~$y = 3$, \eqref{eq:post3} writes~$\posterior{\cdot}{3} - \pi$ as a positive multiple of~$w$ plus a multiple of~$a$, so~$b(\posterior{\cdot}{3}) = 0$ by hypothesis.
+
+To bound $\Phi$ after outputs $4,5,6$, first note that each~$B_i$ has entries of magnitude at most~$\eps^4$, so its maximum absolute row sum is at most~$21\eps^4 < 1/21$, and the same bound holds for every nonempty product~$B_V$. Since~$|(\statepmf - \pi)_s| \le 1$ and the empty word contributes at most~$1/21$, we have~$b(\statepmf) \le 1/21$ and hence
+\begin{equation}\label{eq:Phi-sandwich}
+  \Phi_0(\statepmf) \le \Phi(\statepmf) \le \Phi_0(\statepmf) + \frac{58}{84}\eps^5 < \Phi_0(\statepmf) + \eps^5\,.
+\end{equation}
+Since $\outpmf(4)=\tfrac14(\tfrac12-\eps\currentmean)\le 1/4$, \eqref{eq:u34} gives $\nextmean{4}\le -58\eps^4$. For outputs $5$ and $6$, the calculation in Appendix~\ref{app:next-state} gives $\nextmean{5}=\nextmean{6}\le -58\eps^2+116\eps^4\le -58\eps^4$, since $3\eps^2\le 1$. Then for $y\in\set{4,5,6}$, the mean value theorem and~\eqref{eq:F-deriv} give
+\begin{equation*}
+  F(0)-F(\nextmean{y})\ge \frac{\eps}{4}(-\nextmean{y})
+  \ge \frac{58}{4}\eps^5>\eps^5\,.
+\end{equation*}
+The bound $b\le 1/21$ makes the correction in~\eqref{eq:b-Phi} smaller than $\eps^5$, so $\Phi(\posterior{\cdot}{y})=F(0)=\Phi_0(\posterior{\cdot}{y})$.
+
+The supremum defining $b(\statepmf)$ includes $V=\varnothing$, which corresponds to applying no matrix multiplications. Since $B_{\varnothing}=I$ and $\pi(0)=1/21$, we have
+\begin{equation*}
+  b(\statepmf)\ge\bigl(-(B_{\varnothing}(\statepmf-\pi))_0\bigr)_+
+  =\bigl(\pi(0)-\statepmf(0)\bigr)_+
+  =\bigl(1/21-\statepmf(0)\bigr)_+\,.
+\end{equation*} By~\eqref{eq:u34} and~$F' \le \eps/2$ from~\eqref{eq:F-deriv}, the output-$3$ gain from Lemma~\ref{lem:correct} satisfies
+\begin{equation}\label{eq:g-vs-b}
+  g(\statepmf) \le \frac{\eps}{2}\bigl(\outpmf(3) \nextmean{3}\bigr)_+
+  = \frac{58}{8}\eps^5\bigl(\tfrac{1}{21} - \statepmf(0)\bigr)_+
+  \le \frac{58}{8}\eps^5 b(\statepmf)\,.
+\end{equation}
+
+We therefore have that $\Phi(\posterior{\cdot}{y}) - \Phi_0(\posterior{\cdot}{y})$ can be positive only for~$y \in \set{1,2}$ (total probability~$1/4$), where it is at most~$\frac{58}{4}\eps^5 b(\statepmf)$. Recall from Lemma~\ref{lem:correct} that $D(\outpmf\|\refpmf)=F(\currentmean)$ when $j(s,t)=t$. Combining this identity with~\eqref{eq:phi0-gain}, \eqref{eq:g-vs-b}, and~$\Phi(\statepmf) \ge F(\currentmean) + \frac{58}{4}\eps^5 b(\statepmf)$ gives
+\begin{align*}
+  &D(\outpmf \| \refpmf) + \EE\bigl[\Phi(\posterior{\cdot}{\rvy_i})\bigr] - \Phi(\statepmf) \\
+  &\quad = D(\outpmf \| \refpmf) - \Phi(\statepmf) + \EE\bigl[\Phi_0(\posterior{\cdot}{\rvy_i})\bigr]
+    + \sum_{y=1}^{2} \outpmf(y)\bigl[\Phi(\posterior{\cdot}{y})-\Phi_0(\posterior{\cdot}{y})\bigr] \\
+  &\quad \le C + g(\statepmf) + \frac{1}{4}\cdot\frac{58}{4}\eps^5 b(\statepmf) - \frac{58}{4}\eps^5 b(\statepmf) \\
+  &\quad \le C + \frac{58}{8}\eps^5 b(\statepmf) + \frac{1}{4}\cdot\frac{58}{4}\eps^5 b(\statepmf) - \frac{58}{4}\eps^5 b(\statepmf)
+    \le C\,.
+\end{align*}
+
+\emph{Other integer tables and mixed tables.} If $j$ takes values only in $\cS$, Lemma~\ref{lem:other} bounds the $\Phi_0$-adjusted divergence strictly below $C-\eps^5$. If $j$ mixes input types, the same lemma bounds it by $C-2^{-18}<C-\eps^5$. In both cases, \eqref{eq:Phi-sandwich} shows that replacing $\Phi_0$ with $\Phi$ adds at most $\eps^5$ to the expected next potential and can only increase the current potential. The $\Phi$-adjusted divergence therefore will remain below $C$.
+
+\emph{Only $+$ or $-$ inputs.} By Lemma~\ref{lem:other}, $D(\outpmf \| \refpmf) = C$ and~$\posterior{\cdot}{y} = \pi$ for every~$y$. Since $b(\pi)=0$ and the mean under $\pi$ is zero, \eqref{eq:b-Phi} gives $\Phi(\pi)=F(0)\le\Phi(\statepmf)$. Then we have
+\begin{equation*}
+  D(\outpmf\|\refpmf)+\EE\bigl[\Phi(\posterior{\cdot}{\rvy_i})\bigr]-\Phi(\statepmf)
+  = C+\Phi(\pi)-\Phi(\statepmf)
+  \le C\,.
+\end{equation*}
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:feedback}, converse]
+We begin by fixing a message $\rvm=m$ and a deterministic feedback encoder. Since $\rvs_1$ has distribution $\pi$ and $\Phi$ attains its minimum at $\pi$, we have $\EE[\Phi(\pmass_{\rvs_{n+1}\mid \rvy^n})]-\Phi(\pi)\ge 0$. Applying the chain rule for KL divergence and adding the telescoping sum of expected potential changes gives
+\begin{align*}
+  D(\pmass_{\rvy^n} \| \refpmf^{\otimes n})
+  &= \sum_{i=1}^n \EE\bigl[D(\pmass_{\rvy_i \mid \rvy^{i-1}} \| \refpmf)\bigr]\\
+  &\le \sum_{i=1}^n \EE\bigl[D(\pmass_{\rvy_i \mid \rvy^{i-1}} \| \refpmf)
+    + \Phi(\pmass_{\rvs_{i+1}\mid \rvy^i}) - \Phi(\pmass_{\rvs_i\mid \rvy^{i-1}})\bigr]\,.
+\end{align*}
+To prove~$D(\pmass_{\rvy^n} \| \refpmf^{\otimes n}) \le nC$, it therefore suffices to show that at every time~$i$ and every output history~$\rvy^{i-1}$,
+\begin{equation}\label{eq:fb-step-target}
+  D(\pmass_{\rvy_i \mid \rvy^{i-1}} \| \refpmf)
+  + \EE\bigl[\Phi(\pmass_{\rvs_{i+1}\mid \rvy^i})\mid \rvy^{i-1}\bigr]
+  - \Phi(\pmass_{\rvs_i\mid \rvy^{i-1}}) \le C\,.
+\end{equation}
+
+Lemma~\ref{lem:fb-one-use} establishes~\eqref{eq:fb-step-target} whenever~$\rvx_i$ is a deterministic function which only takes into account $(\rvs_i, \rvs_{i+1})$, as $\pmass_{\rvs_i\mid \rvy^{i-1}}(s)\ge \pi(s)/6$. However, an encoder may also depend on earlier states~$\rvs^{i-1}$. We can define the conditional distribution $\pmass_{\rvx_i \mid \rvs_i, \rvs_{i+1}, \rvy^{i-1}}$ by randomizing over deterministic tables~$j \colon \cS^2 \to \cX$ with weights~$\alpha_j \ge 0$ summing to~$1$, where $j(s,t)$ is sampled independently from~$\pmass_{\rvx_i \mid \rvs_i=s, \rvs_{i+1}=t, \rvy^{i-1}}$ for each pair~$(s,t)$.
+
+Writing~$\outpmf^{(j)}$ and~$\posterior[^{(j)}]{\cdot}{y}$ for the output distribution and next-state posteriors under table~$j$ at the shared prior $\pmass_{\rvs_i\mid \rvy^{i-1}}$, we obtain~$\pmass_{\rvy_i \mid \rvy^{i-1}} = \sum_j \alpha_j \outpmf^{(j)}$. For each output $y\in\cY$ and state $s\in\cS$, Bayes' rule gives
+\begin{equation*}
+  \pmass_{\rvs_{i+1} \mid \rvy^{i-1},\,\rvy_i=y}(s)
+  = \sum_j \frac{\alpha_j \outpmf^{(j)}(y)}{\pmass_{\rvy_i \mid \rvy^{i-1}}(y)}\, \posterior[^{(j)}]{s}{y}\,.
+\end{equation*}
+Since both KL divergence and~$\Phi$ are convex, Jensen's inequality and Lemma~\ref{lem:fb-one-use} yield
+\begin{align*}
+  &D(\pmass_{\rvy_i \mid \rvy^{i-1}} \| \refpmf)
+  + \EE\bigl[{\Phi(\pmass_{\rvs_{i+1}\mid \rvy^i})}\mid \rvy^{i-1}\bigr]
+  - {\Phi(\pmass_{\rvs_i\mid \rvy^{i-1}})}\\
+  &\qquad\le \sum_j \alpha_j\Bigl(D(\outpmf^{(j)} \| \refpmf)
+    + \sum_{y \in \cY} \outpmf^{(j)}(y)\Phi(\posterior[^{(j)}]{\cdot}{y})
+    - {\Phi(\pmass_{\rvs_i\mid \rvy^{i-1}})}\Bigr)
+  \le C\,,
+\end{align*}
+verifying~\eqref{eq:fb-step-target}. Summing over~$i = 1, \ldots, n$ gives~$D(\pmass_{\rvy^n} \| \refpmf^{\otimes n}) \le nC$ for every message~$m$, so the golden formula and Fano's inequality imply~$\CF \le C$.
+\end{proof}
+
+\section*{Use of AI}
+
+The results in this paper were discovered with the assistance of GPT-6.2 Astra. The authors subsequently worked with GPT-6.2 Astra and GPT-6.3 Astra to simplify the proofs. Astra and Gemini Neon also assisted in the preparation of the manuscript. The results were formalized in Lean with the assistance of Astra, and the formalization is available at \url{https://github.com/sunfishho/DMC-lookahead-results}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Shannon1958}
+C.~E.~Shannon.
+\newblock Channels with side information at the transmitter.
+\newblock \emph{IBM Journal of Research and Development}, 2(4):289--293, 1958.
+
+\bibitem{GelfandPinsker1980}
+S.~I.~Gel'fand and M.~S.~Pinsker.
+\newblock Coding for channel with random parameters.
+\newblock \emph{Problems of Control and Information Theory}, 9(1):19--31, 1980.
+
+\bibitem{MerhavWeissman2006}
+N.~Merhav and T.~Weissman.
+\newblock Coding for the feedback Gel'fand--Pinsker channel and the feedforward Wyner--Ziv source.
+\newblock \emph{IEEE Transactions on Information Theory}, 52(9):4207--4211, 2006.
+
+\bibitem{GorleHoWeissman2026}
+A.~Gorle, M.~Ho, and T.~Weissman.
+\newblock Feedback can increase capacity with one-step state lookahead.
+\newblock Manuscript, 2026.
+
+\bibitem{WeissmanElGamal2006}
+T.~Weissman and A.~El Gamal.
+\newblock Source coding with limited-look-ahead side information at the decoder.
+\newblock \emph{IEEE Transactions on Information Theory}, 52(12):5218--5239, 2006.
+
+\bibitem{ShemuelSabagPermuter2024}
+E.~Shemuel, O.~Sabag, and H.~H.~Permuter.
+\newblock Finite-state channels with feedback and state known at the encoder.
+\newblock \emph{IEEE Transactions on Information Theory}, 70(3):1610--1628, 2024.
+
+\bibitem{ElkoussPerezGarcia2018}
+D.~Elkouss and D.~P\'erez-Garc\'ia.
+\newblock Memory effects can make the transmission capability of a communication channel uncomputable.
+\newblock \emph{Nature Communications}, 9:1149, 2018.
+
+\bibitem{GrigorescuBocheSchaeferPoor2024}
+A.~Grigorescu, H.~Boche, R.~F.~Schaefer, and H.~V.~Poor.
+\newblock Capacity of finite state channels with feedback: Algorithmic and optimization theoretic properties.
+\newblock \emph{IEEE Transactions on Information Theory}, 70(8):5413--5426, 2024.
+
+% \bibitem{Majumdar2026}
+% A.~Majumdar.
+% \newblock Shannon meets G\"odel--Tarski--L\"ob: Undecidability of Shannon feedback capacity for finite-state channels.
+% \newblock \emph{arXiv preprint arXiv:2603.17317}, 2026.
+
+\bibitem{Rote2025}
+G.~Rote.
+\newblock Probabilistic finite automaton emptiness is undecidable for a fixed automaton.
+\newblock In \emph{50th International Symposium on Mathematical Foundations of Computer Science (MFCS 2025)}, pages 86:1--86:18, 2025.
+
+\bibitem{Li2023}
+C.~T.~Li.
+\newblock Undecidability of network coding, conditional information inequalities, and conditional independence implication.
+\newblock \emph{IEEE Transactions on Information Theory}, 69(6):3493--3510, 2023.
+
+\bibitem{PapailiopoulosMultiUser}
+D.~Papailiopoulos.
+\newblock \href{https://github.com/anadim/information-theory/blob/main/multi-user-channels/paper/paper.pdf}{Multi-user information theory is uncomputable}.
+\newblock Manuscript available on GitHub.
+
+\bibitem{BlondelCanterini2003}
+V.~D.~Blondel and V.~Canterini.
+\newblock Undecidable problems for probabilistic automata of fixed dimension.
+\newblock \emph{Theory of Computing Systems}, 36(3):231--245, 2003.
+
+\bibitem{Tarjan1985}
+R.~E.~Tarjan.
+\newblock Amortized computational complexity.
+\newblock \emph{SIAM Journal on Algebraic and Discrete Methods}, 6(2):306--318, 1985.
+
+\bibitem{HuleihelEtAl2025}
+B.~Huleihel, O.~Sabag, Z.~Aharoni, and H.~H.~Permuter.
+\newblock The duality upper bound for finite-state channels with feedback.
+\newblock \emph{IEEE Transactions on Information Theory}, 71(5):3255--3270, 2025.
+
+\bibitem{Kramer2014}
+G.~Kramer.
+\newblock Information networks with in-block memory.
+\newblock \emph{IEEE Transactions on Information Theory}, 60(4):2105--2120, 2014.
+
+\bibitem{PolyanskiyWu2025}
+Y.~Polyanskiy and Y.~Wu.
+\newblock \emph{Information Theory: From Coding to Learning}.
+\newblock Cambridge University Press, 2025.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+
+\section{Posterior updates and divergence bounds}\label{app:one-use}
+
+\subsection{Numerical bounds}\label{app:bounds}
+
+We verify the explicit constants used in Section~\ref{sec:capacities} at $\eps = 2^{-30}$. For any $0 < \eps \le 2^{-10}$, the likelihood ratios in~\eqref{eq:channel-table} differ from their $\eps = 0$ values by at most $14\eps$.
+
+Direct differentiation of $F$ in~\eqref{eq:F} yields, for all $u \in [-14, 14]$,
+\begin{equation}\label{eq:F-deriv}
+  \frac{\eps}{4} \le F'(u) \le \frac{\eps}{2}\,, \qquad 0 < F''(u) \le 2\eps^2\,.
+\end{equation}
+In particular, $F$ is strictly increasing and strictly convex over the range of possible state means.
+
+For an integer-valued encoding table in Lemma~\ref{lem:other}, let $\baroutpmf$ denote the output distribution in Lemma~\ref{lem:correct} with $\currentmean$ replaced by $\currentmean-\eps^2\EE[\rvx_i^2-58]/8$. The discrepancies $|\outpmf(y) - \baroutpmf(y)|$ are at most $14\eps^2 \refpmf(y)$ for $y \in \set{1, 2, 5, 6}$ and at most $13\eps^4 \refpmf(y)$ for $y \in \set{3, 4}$. The chi-square upper bound for KL divergence and the mean value theorem give
+\begin{equation}\label{eq:raw-int-error}
+  \biggl|D(\outpmf\|\refpmf)-F(\currentmean)+\frac{\eps^2}{8}F'(0)\EE[\rvx_i^2-58]\biggr|
+  < 2^{11}\eps^4\,.
+\end{equation}
+For the next-state potential expansion, approximate $\outpmf(y)\nextmean{y}$ by $\refpmf(y)\eps^2\EE[\rvs_{i+1}\rvx_i]$ for $y=1,2$, by $-\refpmf(y)\eps^2\EE[\rvs_{i+1}\rvx_i]$ for $y=5,6$, and by zero for $y=3,4$. The resulting errors sum in absolute value to less than $2^8 \eps^3$, and $|\nextmean{y}| \le 2^{10}\eps^2$ for integer tables, giving a combined $O(\eps^4)$ error in~\eqref{eq:adj-int} below $2^{12}\eps^4$.
+
+For any incorrect integer table ($\rvx_i\neq \rvs_{i+1}$ on some state pair), the cell-probability floor $\statepmf \ge \pi/6$ and integer separation guarantee that the squared-error term in~\eqref{eq:adj-int} contributes a loss of at least $2^{-17}\eps^3$. For any table using more than one input type, the $\eps = 0$ rows are pairwise $1/2$ apart in $\ell^1$, so Pinsker's inequality gives a mixing loss of at least $2^{-17}$. Finally, in the proof of Proposition~\ref{prop:nf}, at fixed $\rvs_i$ the integer likelihoods vary by at most $32\eps^2 \refpmf(y)$ with $\rvs_{i+1}$, so without feedback
+\begin{equation}\label{eq:nf-posterior-mean-bound}
+  |u_{i+1}| \le 2^{11}\eps^2\,.
+\end{equation}
+At $\eps = 2^{-30}$, every required margin holds with room to spare.
+
+\subsection{Proof of Lemma~\ref{lem:correct}}\label{app:next-state}
+
+\begin{proof}
+Fix an output history $\rvy^{i-1}$ and a message $\rvm$. Conditioned on $(\rvm, \rvy^{i-1})$, the pair $(\rvs_i, \rvs_{i+1})$ is distributed according to $\statepmf(s_i)\pi(s_{i+1})$. If the encoder sends~$\rvx_i = \rvs_{i+1}$, Bayes' rule gives 
+\begin{equation}\label{eq:bayes-next}
+  \outpmf(y) \posterior{s_{i+1}}{y} = \pi(s_{i+1}) \sum_{s_i \in \cS} \statepmf(s_i) W(y \mid s_{i+1}, s_i)\,.
+\end{equation}
+
+\paragraph{Output distribution:} Summing~\eqref{eq:bayes-next} over $s_{i+1}$ and dividing by $\refpmf(y)$ gives
+\begin{equation*}
+  \frac{\outpmf(y)}{\refpmf(y)}
+  = \sum_{s_i\in\cS} \statepmf(s_i) \sum_{s_{i+1}\in\cS}
+    \pi(s_{i+1}) \frac{W(y\mid s_{i+1},s_i)}{\refpmf(y)}\,.
+\end{equation*}
+In the inner sum, we average over the next state, for which $\EE_{\pi}[\rvs_{i+1}] = 0$ and $\EE_{\pi}[\rvs_{i+1}^2] = 58$. Moreover, each column of $B_1$ and $B_2$ sums to zero by construction. For fixed $s_i$, substituting~\eqref{eq:channel-table} into the inner sum gives
+\begin{align*}
+  &\textstyle\sum_{s_{i+1}} \pi(s_{i+1})
+    \bigl[1+\eps^2s_{i+1}+B_y(s_{i+1},s_i)\bigr]
+    = 1 && (y=1,2)\,,\\
+  &\textstyle\sum_{s_{i+1}} \pi(s_{i+1})
+    \Bigl[\tfrac32+\eps s_i+\tfrac{\eps^3}{8}(58-s_{i+1}^2)
+      +\eps^4s_{i+1}\bigl(\tfrac1{21}-\1_{\set{s_i=0}}\bigr)\Bigr]
+    = \tfrac32+\eps s_i && (y=3)\,,\\
+  &\textstyle\sum_{s_{i+1}} \pi(s_{i+1})
+    \Bigl[\tfrac12-\eps s_i-\tfrac{\eps^3}{8}(58-s_{i+1}^2)-\eps^4s_{i+1}\Bigr]
+    = \tfrac12-\eps s_i && (y=4)\,,\\
+  &\textstyle\sum_{s_{i+1}} \pi(s_{i+1})
+    \Bigl[1-\eps^2s_{i+1}-\tfrac{B_1(s_{i+1},s_i)+3B_2(s_{i+1},s_i)}4
+      +\eps^4s_{i+1}\bigl(\tfrac{20}{21}+\1_{\set{s_i=0}}\bigr)\Bigr]
+    = 1 && (y=5,6)\,.
+\end{align*}
+Averaging these expressions over the current state replaces $s_i$ by its mean $\currentmean=\EE_{\statepmf}[\rvs_i]$, giving the claimed ratios.
+
+\paragraph{Divergence of the output distribution from $\refpmf$:} We compute
+\begin{align*}
+  D(\outpmf\|\refpmf) &= \outpmf(3) \log(3/2 + \eps \currentmean) + \outpmf(4) \log(1/2 - \eps \currentmean) \\
+  &= \frac{3/2 + \eps \currentmean}{4} \log(3/2 + \eps \currentmean) + \frac{1/2 - \eps \currentmean}{4} \log(1/2 - \eps \currentmean) \\
+  &= \frac{1}{2}(1  - h(3/4 + \eps \currentmean/2)) = F(\currentmean).
+\end{align*}
+
+\paragraph{Posterior and mean for outputs $1$ and $2$:}
+For $y\in\set{1,2}$, we have shown that $\outpmf(y)=\refpmf(y)$. Dividing~\eqref{eq:bayes-next} by $\refpmf(y)$ and substituting~\eqref{eq:channel-table} gives
+\begin{align*}
+  \posterior{s_{i+1}}{y}
+  &= \frac{1}{21}\sum_{s_i\in\cS}\statepmf(s_i)
+     \bigl[1+\eps^2s_{i+1}+B_y(s_{i+1},s_i)\bigr]\\
+  &= \frac{1}{21}\bigl[1+\eps^2s_{i+1}+(B_y\statepmf)_{s_{i+1}}\bigr]\,.
+\end{align*}
+Recalling that $a_{s_{i+1}}=s_{i+1}$, that each row of $B_y$ sums to $0$, and that $\pi(s)=1/21$ for each $s\in\cS$, we may therefore write
+\begin{equation*}
+  \posterior{\cdot}{y}-\pi
+  = \frac{\eps^2 a+B_y(\statepmf-\pi)}{21}\,.
+\end{equation*}
+
+Since $a^\top\pi=0$ and $a^\top B_y=0$, taking the inner product of both sides with $a$ gives
+\begin{equation*}
+  \nextmean{y} = \frac{\eps^2}{21}a^\top a
+       = \eps^2\EE_\pi[\rvs_{i+1}^2]
+       = 58\eps^2 = h_0\,.
+\end{equation*}
+
+\paragraph{Posteriors and means for outputs $3$ and $4$:}
+Substituting~\eqref{eq:channel-table} into~\eqref{eq:bayes-next} and using $\refpmf(3)=1/4$ and $\pi(s_{i+1})=1/21$ gives
+\begin{align*}
+  &\outpmf(3)\posterior{s_{i+1}}{3}\\
+  &\quad = \frac{1}{84}\sum_{s_i\in\cS}\statepmf(s_i)
+    \Bigl[\tfrac32+\eps s_i+\tfrac{\eps^3}{8}(58-s_{i+1}^2)
+    +\eps^4s_{i+1}\bigl(\tfrac1{21}-\1_{\set{s_i=0}}\bigr)\Bigr]\\
+  &\quad = \frac{1}{84}
+    \Bigl[\tfrac32+\eps\currentmean+\tfrac{\eps^3}{8}(58-s_{i+1}^2)
+    +\eps^4s_{i+1}\bigl(\tfrac1{21}-\statepmf(0)\bigr)\Bigr]\,.
+\end{align*}
+We have already shown that $\tfrac1{84}(\tfrac32+\eps\currentmean)=\outpmf(3)\pi(s_{i+1})$. Subtracting this quantity from both sides and recalling that $w_{s_{i+1}}=58-s_{i+1}^2$ and $a_{s_{i+1}}=s_{i+1}$, we obtain
+\begin{equation*}
+  \outpmf(3)\bigl(\posterior{\cdot}{3}-\pi\bigr)
+  = \frac{1}{84}\left[\frac{\eps^3}{8}w
+  + \eps^4\bigl(\tfrac{1}{21}-\statepmf(0)\bigr)a\right]\,.
+\end{equation*}
+
+For $y=4$, substituting~\eqref{eq:channel-table} into~\eqref{eq:bayes-next} as above gives
+\begin{align*}
+  \outpmf(4)\posterior{s_{i+1}}{4}
+  &= \frac{1}{84}\Bigl[\tfrac12-\eps\currentmean
+     -\tfrac{\eps^3}{8}(58-s_{i+1}^2)-\eps^4s_{i+1}\Bigr]\,.
+\end{align*}
+Since $\outpmf(4)=\tfrac14(\tfrac12-\eps\currentmean)$, we may therefore write
+\begin{equation*}
+  \outpmf(4)\bigl(\posterior{\cdot}{4}-\pi\bigr)
+  = -\frac{1}{84}\left[\frac{\eps^3}{8}w+\eps^4 a\right]\,.
+\end{equation*}
+By our choice of $\cS$, we have $\sum_{s\in\cS}s=\sum_{s\in\cS}s^3=0$, so $a^\top w=\sum_{s\in\cS}s(58-s^2)=0$. Taking the inner product of both posterior identities with $a$ and recalling that $a^\top a/21=58$ gives
+\begin{align*}
+  \outpmf(3)\nextmean{3}
+  &= \frac{\eps^4}{84}\bigl(\tfrac1{21}-\statepmf(0)\bigr)a^\top a
+   = \frac{58\eps^4}{4}\bigl(\tfrac1{21}-\statepmf(0)\bigr)\,,\\
+  \outpmf(4)\nextmean{4}
+  &= -\frac{\eps^4}{84}a^\top a = -\frac{58\eps^4}{4}\,.
+\end{align*}
+In particular, $\nextmean{4}<0$.
+
+\paragraph{Means for outputs $5$ and $6$:}
+For $y\in\set{5,6}$, we have $\outpmf(y)=\refpmf(y)$. Dividing~\eqref{eq:bayes-next} by $\refpmf(y)$ and substituting~\eqref{eq:channel-table} gives
+\begin{align*}
+  \posterior{\cdot}{y}-\pi
+  &= \frac{1}{21}\left[-\eps^2 a-\frac{B_1+3B_2}{4}\statepmf
+     +\eps^4\bigl(\tfrac{20}{21}+\statepmf(0)\bigr)a\right]\,.
+\end{align*}
+Taking the inner product with $a$ gives
+\begin{equation*}
+  \nextmean{5}=\nextmean{6}
+  = 58\left[-\eps^2+\eps^4\bigl(\tfrac{20}{21}+\statepmf(0)\bigr)\right]<0\,,
+\end{equation*}
+as $\statepmf(0)\le 1$ and $\eps=2^{-30}$.
+
+\paragraph{Expected potential:}
+Since $F$ is strictly increasing over the range of possible state means $u_i$, we have
+\begin{equation*}
+  \Phi_0(\posterior{\cdot}{y})
+  = \max\set{F(0),F(\nextmean{y})}
+  = F((\nextmean{y})_+)\,.
+\end{equation*}
+For $y\in\set{4,5,6}$, the next mean $\nextmean{y}$ is negative, so the potential is $F(0)$. For outputs $1$ and $2$, we have $\nextmean{1}=\nextmean{2}=h_0$ and $\outpmf(1)+\outpmf(2)=1/4$. Averaging over the outputs gives
+\begin{align*}
+  \EE\bigl[\Phi_0(\posterior{\cdot}{\rvy_i})\bigr]
+  &= F(0)+\tfrac14\bigl[F(h_0)-F(0)\bigr]\\
+  &\qquad +\outpmf(3)\bigl[F((\nextmean{3})_+)-F(0)\bigr]\\
+  &= C+g(\statepmf)\,,
+\end{align*}
+where the last equality follows from~\eqref{eq:C} in Lemma~\ref{lem:baseline-capacity} and the definition of $g$.
+
+Since $\outpmf(3)>0$, the strict monotonicity of $F$ on this range gives
+\begin{equation*}
+  g(\statepmf)>0
+  \iff \nextmean{3}>0
+  \iff \statepmf(0)<\tfrac1{21}\,,
+\end{equation*}
+where the last equivalence follows from~\eqref{eq:u34}. To bound the gain, we apply the mean value theorem and use $F'\le\eps/2$ from~\eqref{eq:F-deriv} to obtain
+\begin{align*}
+  0\le g(\statepmf)
+  &\le \frac{\eps}{2}\outpmf(3)(\nextmean{3})_+\\
+  &= \frac{58\eps^5}{8}\bigl(\tfrac1{21}-\statepmf(0)\bigr)_+
+   \le \frac{58}{168}\eps^5 < \frac{\eps^5}{2}\,.
+\end{align*}
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:other}}\label{app:other-inputs}
+
+\begin{proof}
+We condition on the history $y^{i-1}$. Averaging over the current and next states gives
+\begin{align*}
+  \outpmf(y)&=\EE[W(y\mid\rvx_i,\rvs_i)]\,,\\
+  \outpmf(y)\nextmean{y}&=\EE[\rvs_{i+1}W(y\mid\rvx_i,\rvs_i)]\,.
+\end{align*}
+We use the first identity to compute $D(\outpmf\|\refpmf)$ and the second to compute the expected potential.
+
+\paragraph{Divergence of the output distribution from $\refpmf$ for integer inputs:}
+Suppose $j$ takes values only in $\cS$. For outputs $3$ and $4$, substituting~\eqref{eq:channel-table} into the first identity gives
+\begin{align*}
+  \frac{\outpmf(3)}{\refpmf(3)}
+  &= \tfrac32+\eps\currentmean
+     -\tfrac{\eps^3}{8}\EE[\rvx_i^2-58]
+     +\eps^4\EE\bigl[\rvx_i\bigl(\tfrac1{21}-\1_{\set{\rvs_i=0}}\bigr)\bigr]\,,\\
+  \frac{\outpmf(4)}{\refpmf(4)}
+  &= \tfrac12-\eps\currentmean
+     +\tfrac{\eps^3}{8}\EE[\rvx_i^2-58]
+     -\eps^4\EE[\rvx_i]\,.
+\end{align*}
+Setting $\bar u:=\currentmean-\tfrac{\eps^2}{8}\EE[\rvx_i^2-58]$, we may therefore write
+\begin{equation*}
+  \frac{\outpmf(3)}{\refpmf(3)}=\frac32+\eps\bar u+O(\eps^4)\,,\qquad
+  \frac{\outpmf(4)}{\refpmf(4)}=\frac12-\eps\bar u+O(\eps^4)\,.
+\end{equation*}
+For the remaining outputs, the ratios are $1+O(\eps^2)$.
+
+Let $\baroutpmf$ denote the distribution obtained by substituting $\bar u$ for $\currentmean$ in Lemma~\ref{lem:correct}. Since $\baroutpmf(y)=\refpmf(y)$ for $y\in\set{1,2,5,6}$, we have
+\begin{align*}
+  D(\outpmf\|\refpmf)-D(\baroutpmf\|\refpmf)
+  &=D(\outpmf\|\baroutpmf)\\
+  &\quad+\sum_{y=3,4}\bigl(\outpmf(y)-\baroutpmf(y)\bigr)
+    \log\frac{\baroutpmf(y)}{\refpmf(y)}\,.
+\end{align*}
+The first term is at most $(\log e)\sum_y(\outpmf(y)-\baroutpmf(y))^2/\baroutpmf(y)=O(\eps^4)$ by the chi-square upper bound for KL divergence. The second is $O(\eps^4)$ since the two logarithms are bounded. Recalling that $D(\baroutpmf\|\refpmf)=F(\bar u)$, we obtain
+\begin{align*}
+  D(\outpmf\|\refpmf)
+  &= F(\bar u)+O(\eps^4)\\
+  &= F(\currentmean)-\frac{\eps^2}{8}F'(0)\EE[\rvx_i^2-58]+O(\eps^4)\,,
+\end{align*}
+where the last equality follows from the mean value theorem, since $F''\le 2\eps^2$ by~\eqref{eq:F-deriv} and $|\bar u-\currentmean|=O(\eps^2)$.
+
+\paragraph{Expected potential for integer inputs:}
+Since $\rvs_{i+1}$ is independent of $\rvs_i$ and has mean zero, every term in~\eqref{eq:channel-table} that depends only on $\rvs_i$ vanishes upon multiplication by $\rvs_{i+1}$ and averaging. We therefore have that
+\begin{equation*}
+  \frac{\outpmf(y)\nextmean{y}}{\refpmf(y)}
+  =\begin{cases}
+    \eps^2\EE[\rvs_{i+1}\rvx_i]+O(\eps^4) & y=1,2\,,\\
+    O(\eps^3) & y=3,4\,,\\
+    -\eps^2\EE[\rvs_{i+1}\rvx_i]+O(\eps^4) & y=5,6\,.
+  \end{cases}
+\end{equation*}
+The pairs $\set{1,2}$ and $\set{5,6}$ each have probability $1/4$ under $\refpmf$. Since $(x)_++(-x)_+=|x|$ and $|(x)_+-(z)_+|\le |x-z|$, we have
+\begin{equation*}
+  \sum_{y\in\cY}\outpmf(y)(\nextmean{y})_+
+  =\frac{\eps^2}{4}\bigl|\EE[\rvs_{i+1}\rvx_i]\bigr|+O(\eps^3)\,.
+\end{equation*}
+As in Lemma~\ref{lem:correct}, the potential after observing $y$ is $F((\nextmean{y})_+)$. Since $\nextmean{y}=O(\eps^2)$, expanding $F$ at $0$ and using~\eqref{eq:F-deriv} gives
+\begin{align*}
+  \EE\bigl[\Phi_0(\posterior{\cdot}{\rvy_i})\bigr]
+  &= F(0)+F'(0)\sum_{y\in\cY}\outpmf(y)(\nextmean{y})_++O(\eps^6)\\
+  &= F(0)+\frac{\eps^2}{4}F'(0)\bigl|\EE[\rvs_{i+1}\rvx_i]\bigr|+O(\eps^4)\,.
+\end{align*}
+
+\paragraph{Adjusted divergence for integer inputs:}
+We now add the expansion of $D(\outpmf\|\refpmf)$ in~\eqref{eq:raw-int} to the preceding expansion of the expected potential and subtract the current potential $\Phi_0(\statepmf)$. This gives
+\begin{align*}
+  &D(\outpmf\|\refpmf)+\EE\bigl[\Phi_0(\posterior{\cdot}{\rvy_i})\bigr]-\Phi_0(\statepmf)\\
+  &\quad= F(\currentmean)-\Phi_0(\statepmf)+F(0)
+    -\frac{\eps^2}{8}F'(0)\EE[\rvx_i^2-58]
+    +\frac{\eps^2}{4}F'(0)\bigl|\EE[\rvs_{i+1}\rvx_i]\bigr|+O(\eps^4)\\
+  &\quad\le F(0)+\frac{\eps^2}{8}F'(0)
+    \Bigl(58-\EE[\rvx_i^2]+2\bigl|\EE[\rvs_{i+1}\rvx_i]\bigr|\Bigr)+O(\eps^4)\,,
+\end{align*}
+where the inequality follows from $\Phi_0(\statepmf)=\max\set{F(0),F(\currentmean)}\ge F(\currentmean)$.
+Since $\EE[\rvs_{i+1}^2]=58$, we may write
+\begin{align*}
+  &58-\EE[\rvx_i^2]+2\bigl|\EE[\rvs_{i+1}\rvx_i]\bigr|\\
+  &\quad=116-\Bigl(\EE[\rvx_i^2]+58-2\bigl|\EE[\rvs_{i+1}\rvx_i]\bigr|\Bigr)\\
+  &\quad=116-\min_{\omega=\pm1}\EE[(\rvx_i-\omega\rvs_{i+1})^2]\,.
+\end{align*}
+By~\eqref{eq:C} and convexity of $F$,
+\begin{equation*}
+  F(0)+\frac{116\eps^2}{8}F'(0)
+  =F(0)+\frac{h_0}{4}F'(0)
+  \le F(0)+\frac14\bigl[F(h_0)-F(0)\bigr]=C\,,
+\end{equation*}
+which proves~\eqref{eq:adj-int}.
+
+Suppose now that $j(s,t)\ne t$ for some pair $(s,t)$. Since distinct integers differ by at least $1$, we have
+\begin{equation*}
+  \EE[(\rvx_i-\rvs_{i+1})^2]\ge\statepmf(s)\pi(t)\ge\frac{1}{6\cdot21^2}\,.
+\end{equation*}
+For the other sign, recall that $1\in\cS$ and $-1\notin\cS$. Then $|\rvx_i+\rvs_{i+1}|\ge1$ whenever $\rvs_{i+1}=1$, so $\EE[(\rvx_i+\rvs_{i+1})^2]\ge1/21$. By~\eqref{eq:F-deriv} and the error bound in Appendix~\ref{app:bounds}, the left-hand side of~\eqref{eq:adj-int} is at most
+\begin{equation*}
+  C-\frac{\eps^3}{32\cdot6\cdot21^2}+2^{12}\eps^4
+  < C-\eps^5\,,
+\end{equation*}
+where the last inequality uses $\eps=2^{-30}$.
+
+\paragraph{Tables using more than one input type:}
+Suppose $j$ uses inputs from at least two of $\set{+}$, $\set{-}$, and $\cS$. Write $W_0$ for the channel obtained by setting $\eps=0$ and $B_1=B_2=0$ in~\eqref{eq:channel-table}. The three input types give three output distributions, each with divergence $F(0)$ from $\refpmf$. Any two of them are at distance $1/2$ in $\ell^1$.
+
+Let $\outpmf^{(0)}$ be the output distribution under $W_0$ for the same table and state distributions. By the triangle inequality, at least one of the distributions used by $j$ is at distance at least $1/4$ from $\outpmf^{(0)}$. Since every state pair has probability at least $1/(6\cdot21^2)$, the golden formula and Pinsker's inequality give
+\begin{align*}
+  F(0)-D(\outpmf^{(0)}\|\refpmf)
+  &=\EE\bigl[D(W_0(\cdot\mid\rvx_i,\rvs_i)\|\outpmf^{(0)})\bigr]\\
+  &\ge \frac{1}{6\cdot21^2}\cdot\frac12\left(\frac14\right)^2>2^{-17}\,.
+\end{align*}
+By Appendix~\ref{app:bounds}, each ratio $\outpmf(y)/\refpmf(y)$ differs from $\outpmf^{(0)}(y)/\refpmf(y)$ by at most $14\eps$. Both ratios lie in $[1/3,2]$, where the derivative of $x\log x$ has magnitude at most $3$. Then we have
+\begin{equation*}
+  D(\outpmf\|\refpmf)\le D(\outpmf^{(0)}\|\refpmf)+42\eps
+  \le C-2^{-17}+42\eps\,,
+\end{equation*}
+since $F(0)\le C$. By~\eqref{eq:F-deriv}, the potential can increase by at most $14\eps$ in one use. Since $56\eps<2^{-18}$, both divergences in part~(2) are at most $C-2^{-18}$.
+
+\paragraph{Constant sign inputs:}
+If $j$ is identically $+$ or identically $-$, then $\rvy_i$ is independent of $\rvs_{i+1}$, so $\posterior{\cdot}{y}=\pi$ for every $y$. By Lemma~\ref{lem:baseline-capacity}, $D(\outpmf\|\refpmf)=C$.
+\end{proof}
+
+\end{document}
