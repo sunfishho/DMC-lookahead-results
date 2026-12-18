@@ -1,4 +1,4 @@
-# Feedback and capacity with finite state lookahead
+# The impact of feedback on capacity with finite state lookahead
 
 This repository contains two results on the effect of noiseless output feedback on the capacity of state-dependent discrete memoryless channels (DMCs) when the encoder knows a finite number of future states.
 
