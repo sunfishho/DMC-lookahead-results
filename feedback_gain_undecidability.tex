@@ -111,17 +111,17 @@ Given two positive rational column-stochastic matrices $P_1,P_2\in\QQ^{18\times1
   (P_{i_k}\cdots P_{i_1}v)_1>\frac{1}{18}\,.
 \end{equation*}
 \end{theorem}
-We will show Lemma~\ref{lem:matrix-reduction}, which converts Rote's decision problem into a sign test for products of $B_1,B_2$. Define $C:=D(W(\cdot\mid +,s)\|\refpmf)$. The following propositions, proved in Section~\ref{sec:capacities}, identify $C$ as the nonfeedback capacity and show that feedback exceeds this rate exactly when the matrix sign test succeeds.
+We will show Lemma~\ref{lem:matrix-reduction}, which converts Rote's decision problem into a sign test for products of $B_1,B_2$. Define $C:=D(W(\cdot\mid +,s)\|\refpmf)$. The following propositions, proved in Section~\ref{sec:capacities}, identify $C$ as the nonfeedback capacity and show that feedback exceeds this rate if and only if the sign test is negative.
 
 \begin{proposition}[Nonfeedback capacity]\label{prop:nf}
 For each channel in the family~\eqref{eq:channel-table}, $\CN = C$.
 \end{proposition}
 
 \begin{proposition}[Feedback capacity]\label{prop:feedback}
-For each channel in the family~\eqref{eq:channel-table}, let $w\in\RR^{\cS}$ have coordinates $w_s:=58-s^2$. Then $\CF>C$ if there exist $k\ge1$ and $i_1,\ldots,i_k\in\set{1,2}$ such that $(B_{i_k}\cdots B_{i_1}w)_0<0$, and $\CF=C$ if not.
+For each channel in the family~\eqref{eq:channel-table}, let $w\in\RR^{\cS}$ have components $w_s:=58-s^2$. Then $\CF>C$ if there exist $k\ge1$ and $i_1,\ldots,i_k\in\set{1,2}$ such that $(B_{i_k}\cdots B_{i_1}w)_0<0$. Otherwise, $\CF=C$.
 \end{proposition}
 
-Using these results, we prove the main theorem.
+Using these propositions, we prove the main theorem.
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 Given $P_1,P_2,v$ as in Theorem~\ref{thm:rote}, compute $B_1,B_2$ using Lemma~\ref{lem:matrix-reduction} and then compute $W$ by~\eqref{eq:channel-table}. Proposition~\ref{prop:nf} gives $\CN=C$. By Proposition~\ref{prop:feedback}, $\CF>C$ if $(B_{i_k}\cdots B_{i_1}w)_0<0$ for some $k\ge1$ and $i_1,\ldots,i_k\in\set{1,2}$, and $\CF=C$ otherwise. By Lemma~\ref{lem:matrix-reduction}, this occurs exactly when a nonempty product of $P_1,P_2$ sends $v$ to a vector with first coordinate above $1/18$. Therefore, an algorithm that decides whether feedback increases capacity would solve Rote's decision problem, proving undecidability.
 \end{proof}
@@ -214,13 +214,19 @@ If a feedback strategy using only states within the block makes this sum exceed 
 
 The difficulty of the analysis stems from the dependence of the divergence at time $i+1$ on the choice of input at time $i$. For instance, suppose we send $\rvx_1=\rvs_2$ and $\rvx_2=\rvs_3$. As we show in Lemma~\ref{lem:correct}, the first use gives a divergence of $F(0)<C$. If the first output is $1$ or $2$, the conditional mean of $\rvs_2$ is $h_0$ and the divergence on the second use is $F(h_0)>C$. With feedback, the encoder can use the first output to decide whether to send $\rvs_3$ or switch to $+$.
 
-We account for this dependence using the potential method from amortized analysis~\cite{Tarjan1985}. Let $\statepmf$ denote the conditional distribution of $\rvs_i$ given $\rvy^{i-1}$. To each summand we add the expected change in a function $\Phi$ of this distribution, which we will call the expected \emph{adjusted divergence}. Since the changes in potential telescope,
+We account for this dependence using the potential method from amortized analysis~\cite{Tarjan1985}. Let $\statepmf:=\pmass_{\rvs_i\mid\rvy^{i-1}}$ and let $\Phi$ be a bounded real-valued function on the set of probability distributions on $\cS$. We call $\Phi$ the \emph{potential function} and define the \emph{adjusted divergence} at time $i$ to be
+\begin{equation*}
+  D(\pmass_{\rvy_i\mid\rvy^{i-1}}\|\refpmf)
+  +\Phi(\pmass_{\rvs_{i+1}})-\Phi(\statepmf)\,.
+\end{equation*}
+When we sum the expected adjusted divergences over all channel uses, the changes in potential telescope, giving
 \begin{align*}
   D(\pmass_{\rvy^n}\|\refpmf^{\otimes n})
   &=\sum_{i=1}^n\EE\Bigl[D(\pmass_{\rvy_i\mid\rvy^{i-1}}\|\refpmf)
      +\Phi(\pmass_{\rvs_{i+1}})-\Phi(\statepmf)\Bigr]\\
   &\quad+\Phi(\pmass_{\rvs_1})-\EE[\Phi(\pmass_{\rvs_{n+1}})]\,.
 \end{align*}
+By choosing $\Phi$ appropriately, we account for the effect of the current input on future divergences while changing the total divergence by an amount bounded independently of $n$.
 
 \emph{Feedback achievability.} Suppose $(B_Vw)_0<0$ for some word $V$. We construct a feedback strategy and choose a potential for which the expected adjusted divergence is at least $C$ at each use. With positive probability, the first output is $3$ and the next $|V|$ outputs spell $V$. On this event, the expected adjusted divergence at the following use strictly exceeds $C$. For sufficiently long blocks, this gain exceeds the expected increase in potential over the block.
 
@@ -324,12 +330,12 @@ Because every entry of the channel is strictly positive, this output prefix occu
 \end{equation*}
 It remains to show that the expectation term goes to $0$. On each trajectory where the encoder is still sending the next state, output $\rvy_i = 4$ has probability at least $1/12$ of occurring and forces the encoder to start only sending $\rvx = +$ for all future uses in the block by~\eqref{eq:u34}. Therefore, the probability that the encoder is still sending the next state at use $m+1$ is at most $(11/12)^m$. If the encoder has switched to sending $\rvx=+$, we have $\Phi_0(\pmass_{\rvs_{m+1}})=F(0)$. By boundedness of $\Phi_0$, $\EE[\Phi_0(\pmass_{\rvs_{m+1}}) - F(0)] \to 0$ as $m \to \infty$. Choosing $m$ sufficiently large therefore yields $D(\pmass_{\rvy^m} \| \refpmf^{\otimes m}) > mC$.
 
-Finally, append one channel use where the encoder sends $+$ at time $n = m + 1$. This adds exactly $C$ to the block divergence (giving $D(\pmass_{\rvy^n} \| \refpmf^{\otimes n}) > nC$). The first $m$ inputs use states only up to $\rvs_{m+1}=\rvs_n$, and the appended input $+$ ignores $\rvs_{n+1}$, so no states from outside the block are used in this scheme.
+Finally, in order to satisfy the condition that the encoder may only use channel states from inside the block, we append one channel use where the encoder sends $+$ at time $n = m + 1$. This modification increases the block divergence by $C$ (so that $D(\pmass_{\rvy^n} \| \refpmf^{\otimes n}) > nC$). The first $m$ inputs use states only up to $\rvs_{m+1}=\rvs_n$, and the appended input $+$ ignores $\rvs_{n+1}$, so no states from outside the block are used in this scheme.
 \end{proof}
 
 \phantomsection\label{proof:feedback-achievability}
 \begin{proof}[Proof of Proposition~\ref{prop:feedback}, achievability]
-Let $\lambda \in (0,1)$, and let $\rvu$ index the strategy used in an $n$-use block. Assign probability $\lambda$ to $\rvu=*$, which selects the feedback strategy from Lemma~\ref{lem:feedback-block}, and assign probability $(1-\lambda)2^{-n}$ to each $\rvu=u$ with $u\in\set{+,-}^n$, which selects the fixed input sequence $u$. Let $\pmass_*$ be the output distribution under the feedback strategy and let $\Delta:=D(\pmass_*\|\refpmf^{\otimes n})-nC>0$. Every fixed sequence of $+$ and $-$ inputs induces an output distribution with divergence $nC$ from $\refpmf^{\otimes n}$, and the uniform average of those output distributions is $\refpmf^{\otimes n}$. Therefore, the marginal output distribution is $\pmass_{\rvy^n}=(1-\lambda)\refpmf^{\otimes n}+\lambda \pmass_*$.
+Let $\lambda \in (0,1)$ and let $\rvu$ index the strategy used in an $n$-use block. Assign probability $\lambda$ to $\rvu=*$, which selects the feedback strategy from Lemma~\ref{lem:feedback-block}, and assign probability $(1-\lambda)2^{-n}$ to each $\rvu=u$ with $u\in\set{+,-}^n$, which selects the fixed input sequence $u$. Let $\pmass_*$ be the output distribution under the feedback strategy and let $\Delta:=D(\pmass_*\|\refpmf^{\otimes n})-nC>0$. Every fixed sequence of $+$ and $-$ inputs induces an output distribution with divergence $nC$ from $\refpmf^{\otimes n}$, and the uniform average of those output distributions is $\refpmf^{\otimes n}$. Therefore, the marginal output distribution is $\pmass_{\rvy^n}=(1-\lambda)\refpmf^{\otimes n}+\lambda \pmass_*$.
 Using the golden formula~\cite[Corollary~4.2]{PolyanskiyWu2025},
 \begin{align*}
   I(\rvu;\rvy^n)
@@ -482,11 +488,11 @@ Since~$w_0 = 58 > 0$, the hypothesis~$(B_V w)_0 \ge 0$ holds for the empty word~
   \item $j$ is identically $+$ or identically $-$.
 \end{enumerate}
 
-\emph{Always sending the next state.} For~$y \in \set{1,2}$, \eqref{eq:post12} together with~$B_1 a = B_2 a = 0$ and~$a_0 = 0$ give
+\emph{Always sending the next state.} For~$y \in \set{1,2}$,~\eqref{eq:post12} together with $B_1 a = B_2 a = 0$ and $a_0 = 0$ imply
 \begin{equation*}
   (B_V(\posterior{\cdot}{y} - \pi))_0 = \frac{(B_V B_y(\statepmf - \pi))_0}{21}
 \end{equation*}
-for every~$V \in \set{1,2}^*$. Each product on the right appears in the supremum defining~$b(\statepmf)$, so~$b(\posterior{\cdot}{y}) \le b(\statepmf)/21 \le b(\statepmf)$. For~$y = 3$, \eqref{eq:post3} writes~$\posterior{\cdot}{3} - \pi$ as a positive multiple of~$w$ plus a multiple of~$a$, so~$b(\posterior{\cdot}{3}) = 0$ by hypothesis.
+for every $V \in \set{1,2}^*$. Each product on the right appears in the supremum defining~$b(\statepmf)$, so~$b(\posterior{\cdot}{y}) \le b(\statepmf)/21 \le b(\statepmf)$. For~$y=3$, \eqref{eq:post3}, the orthogonality constraints $B_1a=B_2a=0$, and $a_0=0$ together imply that $b(\posterior{\cdot}{3})=0$ under the hypothesis that $(B_Vw)_0\ge 0$ for every word $V$.
 
 To bound $\Phi$ after outputs $4,5,6$, first note that each~$B_i$ has entries of magnitude at most~$\eps^4$, so its maximum absolute row sum is at most~$21\eps^4 < 1/21$, and the same bound holds for every nonempty product~$B_V$. Since~$|(\statepmf - \pi)_s| \le 1$ and the empty word contributes at most~$1/21$, we have~$b(\statepmf) \le 1/21$ and hence
 \begin{equation}\label{eq:Phi-sandwich}
@@ -532,7 +538,7 @@ We therefore have that $\Phi(\posterior{\cdot}{y}) - \Phi_0(\posterior{\cdot}{y}
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:feedback}, converse]
-We begin by fixing a message $\rvm=m$ and a deterministic feedback encoder. Since $\rvs_1$ has distribution $\pi$ and $\Phi$ attains its minimum at $\pi$, we have $\EE[\Phi(\pmass_{\rvs_{n+1}\mid \rvy^n})]-\Phi(\pi)\ge 0$. Applying the chain rule for KL divergence and adding the telescoping sum of expected potential changes gives
+We begin by fixing a message $\rvm=m$ and a deterministic encoder with access to feedback. Since $\rvs_1$ is distributed according to $\pi$ and $\Phi$ attains its minimum at $\pi$, we have $\EE[\Phi(\pmass_{\rvs_{n+1}\mid \rvy^n})]-\Phi(\pi)\ge 0$. Applying the chain rule for KL divergence and adding the telescoping sum of expected potential changes gives
 \begin{align*}
   D(\pmass_{\rvy^n} \| \refpmf^{\otimes n})
   &= \sum_{i=1}^n \EE\bigl[D(\pmass_{\rvy_i \mid \rvy^{i-1}} \| \refpmf)\bigr]\\
@@ -679,7 +685,23 @@ For an integer-valued encoding table in Lemma~\ref{lem:other}, let $\baroutpmf$ 
   \biggl|D(\outpmf\|\refpmf)-F(\currentmean)+\frac{\eps^2}{8}F'(0)\EE[\rvx_i^2-58]\biggr|
   < 2^{11}\eps^4\,.
 \end{equation}
-For the next-state potential expansion, approximate $\outpmf(y)\nextmean{y}$ by $\refpmf(y)\eps^2\EE[\rvs_{i+1}\rvx_i]$ for $y=1,2$, by $-\refpmf(y)\eps^2\EE[\rvs_{i+1}\rvx_i]$ for $y=5,6$, and by zero for $y=3,4$. The resulting errors sum in absolute value to less than $2^8 \eps^3$, and $|\nextmean{y}| \le 2^{10}\eps^2$ for integer tables, giving a combined $O(\eps^4)$ error in~\eqref{eq:adj-int} below $2^{12}\eps^4$.
+To bound the error in the expected potential, recall that $\outpmf(y)\nextmean{y}=\EE[\rvs_{i+1}W(y\mid\rvx_i,\rvs_i)]$. Since $\rvs_{i+1}$ is independent of $\rvs_i$ and has mean zero, the constant and linear terms in $\eps$ vanish. Keeping the quadratic terms in~\eqref{eq:channel-table} gives
+\begin{equation*}
+  \frac{\outpmf(y)\nextmean{y}}{\refpmf(y)}
+  =
+  \begin{cases}
+    \eps^2\EE[\rvs_{i+1}\rvx_i] & y=1,2\,,\\
+    0 & y=3,4\,,\\
+    -\eps^2\EE[\rvs_{i+1}\rvx_i] & y=5,6
+  \end{cases}
+  \quad\text{up to an error of at most }2^8\eps^3\,.
+\end{equation*}
+Indeed, the omitted terms in $W(y\mid\rvx_i,\rvs_i)/\refpmf(y)$ have total magnitude at most $14\eps^3$, and $|\rvs_{i+1}|\le 13$. Since $\outpmf(y)\ge\refpmf(y)/3$ and $|\rvx_i|\le 13$, we also have that $|\nextmean{y}|\le 2^{10}\eps^2$.
+
+Taking positive parts cannot increase the error. Therefore, after averaging with weights $\refpmf(y)$, the error in $\sum_y\outpmf(y)(\nextmean{y})_+$ is at most $2^8\eps^3$. By~\eqref{eq:F-deriv}, the linear term in the Taylor expansion of $F$ at zero contributes at most $(\eps/2)2^8\eps^3$ to the error, and the remainder is at most $\eps^2(2^{10}\eps^2)^2$. Together with~\eqref{eq:raw-int-error}, this bounds the error in~\eqref{eq:adj-int} by
+\begin{equation*}
+  2^{11}\eps^4+2^7\eps^4+2^{20}\eps^6<2^{12}\eps^4\,.
+\end{equation*}
 
 For any incorrect integer table ($\rvx_i\neq \rvs_{i+1}$ on some state pair), the cell-probability floor $\statepmf \ge \pi/6$ and integer separation guarantee that the squared-error term in~\eqref{eq:adj-int} contributes a loss of at least $2^{-17}\eps^3$. For any table using more than one input type, the $\eps = 0$ rows are pairwise $1/2$ apart in $\ell^1$, so Pinsker's inequality gives a mixing loss of at least $2^{-17}$. Finally, in the proof of Proposition~\ref{prop:nf}, at fixed $\rvs_i$ the integer likelihoods vary by at most $32\eps^2 \refpmf(y)$ with $\rvs_{i+1}$, so without feedback
 \begin{equation}\label{eq:nf-posterior-mean-bound}
