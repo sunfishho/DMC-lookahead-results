@@ -50,7 +50,7 @@
 \newcommand{\posterior}[3][]{p_{\rvs_{i+1}\mid\rvy_i}#1(#2\mid #3)}
 \newcommand{\indep}{\perp\!\!\!\perp}
 
-\hypersetup{pdftitle={On Decidability of Feedback Gains for Capacity with Finite Lookahead for State-Dependent Channels},
+\hypersetup{pdftitle={On Undecidability of Feedback Gains for Capacity with Finite Lookahead for State-Dependent Channels},
   pdfauthor={Matthew Ho, Abhiram Gorle, Tsachy Weissman}}
 
 \title{On Decidability of Feedback Gains for Capacity with Finite Lookahead for State-Dependent Channels}
@@ -61,7 +61,7 @@
 \maketitle
 
 \begin{abstract}
-We construct a family of state-dependent discrete memoryless channels. When the encoder has access to the current and next channel states, we prove that the decision problem of whether or not noiseless feedback increases capacity is undecidable.
+We construct a family of state-dependent discrete memoryless channels. When the encoder has access to the past, current, and next channel states, we prove that the decision problem of whether or not noiseless feedback increases capacity is undecidable.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -76,7 +76,7 @@ This result bears resemblance to work by Elkouss and P\'erez-Garc\'ia~\cite{Elko
 
 Let $W(\rvy\mid\rvx,\rvs)$ be a state-dependent discrete memoryless channel with i.i.d.\ states independent of the message. At time $i$, the encoder observes $\rvs^{i+1}$, and with noiseless feedback it also observes $\rvy^{i-1}$. The decoder observes only the outputs $\rvy^n$. Write $\CN$ and $\CF$ for the nonfeedback and feedback capacities with one-step state lookahead.
 
-Throughout this paper we use lowercase sans-serif letters (e.g. $\rvx$) to denote random variables, lowercase italic letters to denote realizations of these random variables (e.g. $x$), and calligraphic letters to denote alphabets (e.g. $\cX$). We abbreviate a sequence of $n$ random variables $(\rvx_1, \rvx_2, \ldots, \rvx_n)$ by $\rvx^n$. We let $h$ denote the binary entropy, and take all logarithms to be base 2.
+Throughout this paper we use lowercase sans-serif letters (e.g. $\rvx$) to denote random variables, lowercase italic letters to denote realizations of these random variables (e.g. $x$), and calligraphic letters to denote alphabets (e.g. $\cX$). We abbreviate a sequence of $n$ random variables $(\rvx_1, \rvx_2, \ldots, \rvx_n)$ by $\rvx^n$. We let $h$ denote the binary entropy function and take all logarithms to be base 2.
 
 \section{Problem description}\label{sec:construction}
 
