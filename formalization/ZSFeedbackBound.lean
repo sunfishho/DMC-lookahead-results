@@ -328,7 +328,7 @@ private theorem copyEntropy_half : copyEntropy (1/2) = 2*g := by
   unfold g
   ring
 
-private theorem copyEntropy_zero_ge : g ≤ copyEntropy 0 ∧ 2*b ≤ copyEntropy 0 := by
+private theorem copyEntropy_zero_ge : 2*b ≤ copyEntropy 0 := by
   have hv : b ≤ V (1/3 : ℝ) := by
     rw [V_second (by norm_num) (by norm_num)]
     linarith only [b_lt_g]
@@ -338,10 +338,8 @@ private theorem copyEntropy_zero_ge : g ≤ copyEntropy 0 ∧ 2*b ≤ copyEntrop
   norm_num
   have h := a_gt_g
   unfold a at h
-  constructor
-  · linarith only [hv, h, b_pos]
-  · unfold g at h
-    linarith only [hv, h, b_lt_two_thirds]
+  unfold g at h
+  linarith only [hv, h, b_lt_two_thirds]
 
 private theorem copyEntropy_mix (p q l : ℝ) (hp : p ∈ Icc 0 1) (hq : q ∈ Icc 0 1)
     (hl : l ∈ Icc 0 1) :
@@ -356,27 +354,16 @@ private theorem copyEntropy_mix (p q l : ℝ) (hp : p ∈ Icc 0 1) (hq : q ∈ I
 
 theorem copyEntropy_ge {p : ℝ} (hp : p ∈ Icc (0:ℝ) (1/2)) :
     g + V p ≤ copyEntropy p := by
-  have hK₀ := copyEntropy_zero_ge
-  have hK₂ := copyEntropy_half
-  have hK₁ : g+b ≤ copyEntropy (1/4) := by
-    have h := copyEntropy_mix 0 (1/2) (1/2) (by norm_num) (by norm_num) (by norm_num)
-    norm_num at h
-    rw [hK₂] at h
-    linarith only [h, hK₀.2]
-  by_cases h : p ≤ 1/4
-  · rw [V_first h]
-    apply interpolate_ge (f := copyEntropy) (l := 0) (r := 1/4)
-      (c := g) (d := 4*b) (by norm_num) hp.1 h
-      (copyEntropy_mix _ _ · (by norm_num) (by norm_num) ·)
-    · simpa using hK₀.1
-    · linarith only [hK₁]
-  · have hl : (1/4:ℝ) ≤ p := le_of_not_ge h
-    rw [V_second hl hp.2, show g+(2*b-g+4*(g-b)*p)=2*b+4*(g-b)*p by ring]
-    apply interpolate_ge (f := copyEntropy) (l := 1/4) (r := 1/2)
-      (c := 2*b) (d := 4*(g-b)) (by norm_num) hl hp.2
-      (copyEntropy_mix _ _ · (by norm_num) (by norm_num) ·)
-    · linarith only [hK₁]
-    · linarith only [hK₂]
+  -- A single chord for copyEntropy suffices since V is below its second affine branch.
+  rw [V_left hp.2]
+  refine (add_le_add_right (min_le_right _ _) g).trans ?_
+  rw [show g+(2*b-g+4*(g-b)*p)=2*b+4*(g-b)*p by ring]
+  apply interpolate_ge (f := copyEntropy) (l := 0) (r := 1/2)
+    (c := 2*b) (d := 4*(g-b)) (by norm_num) hp.1 hp.2
+    (copyEntropy_mix _ _ · (by norm_num) (by norm_num) ·)
+  · simpa using copyEntropy_zero_ge
+  · rw [copyEntropy_half]
+    exact le_of_eq (by ring)
 
 private theorem entropy_upper_endpoint_ge {p : ℝ} (hp : p ∈ Icc (0:ℝ) (1/2)) :
     V p ≤ Real.binEntropy ((1+p)/2) := by

@@ -32,4 +32,17 @@ theorem one_step_feedback_gain : closedCapacity channel false < closedCapacity c
   unfold nonfeedbackRate nonfeedbackEntropy
   linarith
 
+/-- Corollary 1. With one-step state lookahead, feedback helps only when
+the most recent output is available before the encoder chooses its input. -/
+theorem one_step_delayed_feedback (d : ℕ) (hd : 1 ≤ d) :
+    delayedCapacity channel d =
+      if d = 1 then closedCapacity channel true else closedCapacity channel false := by
+  by_cases h : d = 1
+  · subst d
+    exact delayedCapacity_one channel
+  rw [ite_eq_right h]
+  refine le_antisymm ?_ (nonfeedback_le_delayedCapacity channel false d)
+  rw [closedCapacity_eq_capacity channel false false]
+  exact (delayed_capacity_le (by omega : 2 ≤ d)).trans nonfeedback_lower
+
 end FeedbackGain.ZS

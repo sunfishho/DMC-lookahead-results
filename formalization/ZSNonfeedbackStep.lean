@@ -19,11 +19,10 @@ def nonfeedbackRate : ℝ := Real.log 2 - nonfeedbackEntropy
 theorem nonfeedbackRate_nonneg : 0 ≤ nonfeedbackRate :=
   sub_nonneg.mpr Real.binEntropy_le_log_two
 
-def lookaheadCredit : ℝ := Real.log 2 / 6
+/-- The excess of one fair bit over the causal entropy floor, in nats. -/
+def lookaheadCredit : ℝ := nonfeedbackRate
 
-theorem lookaheadCredit_nonneg : 0 ≤ lookaheadCredit := by
-  unfold lookaheadCredit
-  positivity
+theorem lookaheadCredit_nonneg : 0 ≤ lookaheadCredit := nonfeedbackRate_nonneg
 
 /-- A constant Boolean input rule uses no lookahead. -/
 def usesNext (g : Bool → Bool) : ℝ := if g false = g true then 0 else 1
@@ -55,17 +54,6 @@ private theorem entropy_chord {a b t : ℝ}
   simpa [smul_eq_mul] using Real.strictConcave_binEntropy.concaveOn.2
     ha hb (sub_nonneg.mpr ht') ht (sub_add_cancel 1 t)
 
-private theorem entropy_quarter_le {p : ℝ} (hp : 1/4 ≤ p) (hp' : p ≤ 3/4) :
-    nonfeedbackEntropy ≤ Real.binEntropy p := by
-  have h := entropy_chord (a := 1/4) (b := 3/4) (t := 2*p-1/2)
-    (by norm_num) (by norm_num) (by linarith) (by linarith)
-  rw [show (3/4 : ℝ) = 1 - 1/4 by norm_num, Real.binEntropy_one_sub] at h
-  convert h using 1
-  · unfold nonfeedbackEntropy
-    ring
-  · congr 1
-    ring
-
 private theorem entropy_quarter_le_five_sixths :
     nonfeedbackEntropy ≤ (5/6) * Real.log 2 := by
   have h := Real.strictMonoOn_log
@@ -85,74 +73,53 @@ private theorem entropy_quarter_le_five_sixths :
 private theorem half_entropy : Real.binEntropy (1/2) = Real.log 2 := by
   simp [one_div]
 
-private theorem entropy_three_eighths :
-    nonfeedbackEntropy + lookaheadCredit/2 ≤ Real.binEntropy (3/8) := by
-  have h := entropy_chord (a := 1/4) (b := 1/2) (t := 1/2)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  norm_num [half_entropy] at h
-  have hbound := entropy_quarter_le_five_sixths
-  unfold lookaheadCredit nonfeedbackEntropy at hbound ⊢
-  linarith
+-- Appendix A. Applying a single row regardless of the state gives output
+-- probability 1/4 + u/2. The row earns the full credit exactly when u = 1/2.
+private theorem rowEntropy (u : ℝ) (hu : u = 0 ∨ u = 1/2 ∨ u = 1) :
+    Real.binEntropy (1/4 + u/2) = nonfeedbackEntropy + lookaheadCredit * halfIndicator u := by
+  have h : Real.binEntropy (3/4) = Real.binEntropy (1/4) := by
+    rw [show (3/4:ℝ) = 1 - 1/4 by norm_num, Real.binEntropy_one_sub]
+  rcases hu with rfl|rfl|rfl <;>
+    norm_num [halfIndicator, half_entropy, h, lookaheadCredit, nonfeedbackRate,
+      nonfeedbackEntropy]
 
-private theorem entropy_sixth :
-    (2/3) * nonfeedbackEntropy ≤ Real.binEntropy (1/6) := by
-  have h := entropy_chord (a := 0) (b := 1/4) (t := 2/3)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  norm_num [nonfeedbackEntropy] at h ⊢
-  exact h
-
-private theorem entropy_third :
-    (2/3) * nonfeedbackEntropy + (1/3) * Real.log 2 ≤ Real.binEntropy (1/3) := by
-  have h := entropy_chord (a := 1/4) (b := 1/2) (t := 1/3)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  norm_num [nonfeedbackEntropy, half_entropy] at h ⊢
-  linarith
-
-private theorem entropy_third' :
-    (2/3) * Real.log 2 ≤ Real.binEntropy (1/3) := by
-  have h := entropy_chord (a := 0) (b := 1/2) (t := 2/3)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  norm_num [half_entropy] at h
-  exact h
+private theorem row_mem (u : ℝ) (hu : u = 0 ∨ u = 1/2 ∨ u = 1) :
+    1/4 + u/2 ∈ Set.Icc (0:ℝ) 1 := by
+  rcases hu with rfl|rfl|rfl <;> norm_num
 
 private theorem freshEntropy (u v : ℝ)
     (hu : u = 0 ∨ u = 1/2 ∨ u = 1) (hv : v = 0 ∨ v = 1/2 ∨ v = 1) :
     nonfeedbackEntropy + lookaheadCredit * ((halfIndicator u + halfIndicator v)/2) ≤
       Real.binEntropy ((1+u+v)/4) := by
-  have hfive := entropy_quarter_le_five_sixths
-  have hthree := entropy_three_eighths
-  have hfiveEighths : Real.binEntropy (5/8) = Real.binEntropy (3/8) := by
-    rw [show (5/8:ℝ) = 1 - 3/8 by norm_num, Real.binEntropy_one_sub]
-  have hthreeQuarters : Real.binEntropy (3/4) = nonfeedbackEntropy := by
-    rw [show (3/4:ℝ) = 1 - 1/4 by norm_num, Real.binEntropy_one_sub, nonfeedbackEntropy]
-  unfold nonfeedbackEntropy at hfive hthree
-  rcases hu with rfl|rfl|rfl <;> rcases hv with rfl|rfl|rfl <;>
-    norm_num [halfIndicator, half_entropy, hfiveEighths, hthreeQuarters,
-      nonfeedbackEntropy, lookaheadCredit] at * <;>
-    unfold lookaheadCredit at * <;>
-    linarith [Real.log_nonneg (show (1:ℝ) ≤ 2 by norm_num)]
+  have h := entropy_chord (t := 1/2) (row_mem u hu) (row_mem v hv)
+    (by norm_num) (by norm_num)
+  rw [rowEntropy u hu, rowEntropy v hv,
+    show (1-1/2)*(1/4+u/2)+1/2*(1/4+v/2) = (1+u+v)/4 by ring] at h
+  linarith only [h]
+
+-- After recovering the first row by concavity, the second row can lose
+-- at most one unit of the lookahead credit.
+private theorem secondRow (v : ℝ) (hv : v = 0 ∨ v = 1/2 ∨ v = 1) :
+    (nonfeedbackEntropy + lookaheadCredit * halfIndicator v)/2 - lookaheadCredit ≤
+      (Real.binEntropy (v/2) + Real.binEntropy ((1+v)/2))/4 := by
+  have h := entropy_quarter_le_five_sixths
+  have h' := nonfeedbackRate_nonneg
+  have hs : Real.binEntropy (3/4) = Real.binEntropy (1/4) := by
+    rw [show (3/4:ℝ) = 1 - 1/4 by norm_num, Real.binEntropy_one_sub]
+  unfold nonfeedbackRate at h'
+  unfold nonfeedbackEntropy at h h'
+  rcases hv with rfl|rfl|rfl <;>
+    norm_num [halfIndicator, half_entropy, hs, lookaheadCredit, nonfeedbackRate,
+      nonfeedbackEntropy] <;> linarith only [h, h']
 
 private theorem informativeEntropy (u v : ℝ)
     (hu : u = 0 ∨ u = 1/2 ∨ u = 1) (hv : v = 0 ∨ v = 1/2 ∨ v = 1) :
     nonfeedbackEntropy + lookaheadCredit * ((halfIndicator u + halfIndicator v)/2 - 1)
       ≤ 1/4 * Real.binEntropy ((1+v)/2) + 3/4 * Real.binEntropy ((1+2*u+v)/6) := by
-  have hfive := entropy_quarter_le_five_sixths
-  have hsix := entropy_sixth
-  have hthree := entropy_third
-  have hthree' := entropy_third'
-  have htwoThirds : Real.binEntropy (2/3) = Real.binEntropy (1/3) := by
-    rw [show (2/3:ℝ) = 1 - 1/3 by norm_num, Real.binEntropy_one_sub]
-  have hfiveTwelfths := entropy_quarter_le
-    (p := 5/12) (by norm_num) (by norm_num)
-  have hsevenTwelfths := entropy_quarter_le
-    (p := 7/12) (by norm_num) (by norm_num)
-  have hthreeQuarters : Real.binEntropy (3/4) = nonfeedbackEntropy := by
-    rw [show (3/4:ℝ) = 1 - 1/4 by norm_num, Real.binEntropy_one_sub, nonfeedbackEntropy]
-  unfold nonfeedbackEntropy at hfive hsix hthree hfiveTwelfths hsevenTwelfths
-  rcases hv with rfl|rfl|rfl <;> rcases hu with rfl|rfl|rfl <;>
-    norm_num [halfIndicator, half_entropy, htwoThirds, hthreeQuarters, lookaheadCredit,
-      nonfeedbackEntropy] at * <;>
-    linarith [Real.log_nonneg (show (1:ℝ) ≤ 2 by norm_num)]
+  have h := entropy_chord (t := 1/3) (row_mem u hu) (b := v/2)
+    (by rcases hv with rfl|rfl|rfl <;> norm_num) (by norm_num) (by norm_num)
+  rw [rowEntropy u hu, show (1-1/3)*(1/4+u/2)+1/3*(v/2) = (1+2*u+v)/6 by ring] at h
+  linarith only [h, secondRow v hv]
 
 private theorem informativeEntropy_flip (u v : ℝ)
     (hu : u = 0 ∨ u = 1/2 ∨ u = 1) (hv : v = 0 ∨ v = 1/2 ∨ v = 1) :

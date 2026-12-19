@@ -31,19 +31,19 @@ local instance : Unique (Word Bool 0) :=
 
 theorem oneKernel_mass (b : Bool) (y : Word Bool 1) :
     blockKernel channel onePolicy b y = if y 0 = b then 3/4 else 1/4 := by
-  unfold blockKernel policyOutputMass
-  rw [sum_words_succ (n := 1)]
-  simp_rw [sum_words_succ (n := 0)]
+  unfold blockKernel
+  rw [policyOutputMass_closed channel (onePolicy b) (Policy.constant_closed b 1) false y,
+    sum_words_succ (n := 0)]
   cases b <;> cases hy : y 0 <;>
     norm_num [Fintype.sum_bool, iidMass, pathMass, policyStepLaw, onePolicy, Policy.constant,
       Fin.prod_univ_succ, Fin.snoc, Fin.lastCases, channel_row_prob, hy]
 
-set_option maxHeartbeats 1000000 in
 theorem pairKernel_mass (b : Bool) (y : Word Bool 2) :
     blockKernel channel pairPolicy b y = if Bool.xor (y 0) (y 1) = b then 7/16 else 1/16 := by
-  unfold blockKernel policyOutputMass
-  rw [sum_words_succ (n := 2)]
-  simp_rw [sum_words_succ (n := 1), sum_words_succ (n := 0)]
+  unfold blockKernel
+  rw [policyOutputMass_closed channel (pairPolicy b) (pairPolicy_closed b) false y,
+    sum_words_succ (n := 1)]
+  simp_rw [sum_words_succ (n := 0)]
   cases b <;> cases hy₀ : y 0 <;> cases hy₁ : y 1 <;>
     norm_num [Fintype.sum_bool, iidMass, pathMass, policyStepLaw, pairPolicy, takeWord,
       Fin.prod_univ_succ, Fin.snoc, Fin.lastCases, channel_row_prob, hy₀, hy₁]

@@ -106,43 +106,54 @@ export hashes, and axiom audit.
 
 ## Binary ZS channel capacities
 
-[ZSCapacities.lean](ZSCapacities.lean) formalizes Theorem 1 of
+[ZSCapacities.lean](ZSCapacities.lean) formalizes Theorem 1 and Corollary 1 of
 [*Feedback Can Increase Capacity of a DMC with One-Step State Lookahead at the Encoder*](../binary_one_step.pdf).
-The state, input, and output are Boolean.
-Each use returns either the input or the state, each with probability
-one half. The main results are:
+The state, input, and output are binary. At each use a selector passes either the input
+or the current state. All states and selectors are independent fair bits.
 
-- `FeedbackGain.ZS.one_step_capacities` gives the two capacities in bits
-  per channel use, $1-h(1/4)$ and $(1-h(1/8))/2$.
+- `FeedbackGain.ZS.one_step_capacities` gives the capacities without feedback and with
+  unit-delay feedback in bits per use, $1-h(1/4)$ and $[1-h(1/8)]/2$, respectively.
 - `FeedbackGain.ZS.one_step_feedback_gain` proves the strict comparison.
+- `FeedbackGain.ZS.one_step_delayed_feedback` identifies the capacity for every
+  integer $d \ge 1$. At $d=1$ it equals the feedback capacity. For $d \ge 2$ it
+  equals the no-feedback capacity.
 
-The proofs use [one- and two-use codes](ZSAchievability.lean), the
-[no-feedback converse](ZSNonfeedback.lean), and the
-[feedback converse](ZSFeedbackConverse.lean). The delayed-feedback
-corollary is outside the scope of these Lean statements.
+[OperationalDelay.lean](OperationalDelay.lean) defines a delay-$d$ policy by
+requiring equal inputs when two output histories agree on the first
+$\max(0,i-d)$ outputs at use $i$ (numbered from one), for a fixed message
+and state history. `Policy.delayed_iff_prefix` proves that this is equivalent
+to giving the encoder just that output prefix. The encoder retains the same
+one-step state lookahead at every delay.
+
+The [one- and two-use codes](ZSAchievability.lean) give the lower bounds.
+The [converse for delays of at least two](ZSNonfeedback.lean) includes the
+no-feedback case. It fixes the older states and outputs, so the current
+input uses the same Boolean table for either value of the preceding output.
+The proof averages the [local entropy bound](ZSNonfeedbackStep.lean) over
+these histories with their joint probabilities. The [unit-delay converse](ZSFeedbackConverse.lean)
+uses a [piecewise-linear potential](ZSFeedbackBound.lean) of the state posterior.
 
 Lean uses zero-based positions. Lean position `i` corresponds to
 `S_{i+1}`, `X_{i+1}`, and `Y_{i+1}` in the paper. For a block of
 length `n`, `Policy.closed` excludes the auxiliary state `S_{n+1}`,
 which has position `n`. After a history of length `n`, `frontBelief`
-describes that state. `OperationalClosed.lean` proves that excluding
-the auxiliary state leaves capacity unchanged.
+describes that state. `OperationalClosed.lean` proves that this restriction
+preserves both original capacities. The delayed model imposes it directly.
 
 `OperationalZeroSupport.lean` extends the converse to channel rows that have
-zero entries. The independent-seed reduction in `OperationalRandomization.lean`
-allows private randomness.
+zero entries. The separate [randomization argument](OperationalRandomization.lean) shows that
+finite independent seeds do not change the two original capacities.
 
-To build and audit the binary theorems with an existing Lean 4.36 Mathlib
-build, set `MATHLIB_PROJECT`, `WORK_DIR`, and `NANODA` as above and run from the
-repository root. This target has no PCP(5) dependency.
+The binary build audits all three theorems listed in [zs.json](comparator/zs.json)
+by default. With an existing Lean 4.36 Mathlib build, set `MATHLIB_PROJECT`,
+`WORK_DIR`, and `NANODA` as above and run from the repository root. This target
+has no PCP(5) dependency.
 
 ```sh
 LEAN_PATH=$(python3 -B formalization/build_formalization.py \
   --mathlib-project "$MATHLIB_PROJECT" \
   --work-dir "$WORK_DIR" \
   --target ZSCapacities \
-  --audit FeedbackGain.ZS.one_step_capacities \
-  --audit FeedbackGain.ZS.one_step_feedback_gain \
   --print-lean-path) &&
 COMPARATOR_CONFIG=formalization/comparator/zs.json \
   LEAN_PATH="$LEAN_PATH" NANODA="$NANODA" \

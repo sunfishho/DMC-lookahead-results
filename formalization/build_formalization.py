@@ -4,6 +4,7 @@
 import argparse
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -164,6 +165,9 @@ def main():
                         "Rote.undecidable_PFA18_any_word", "Rote.undecidable_PFA18_weak_any_word"]
         elif "RoteTheorem" in targets:
             theorems = ["Rote.undecidable_PFA18"]
+        if "ZSCapacities" in targets:
+            config = json.loads((SOURCE / "comparator" / "zs.json").read_text())
+            theorems = [*theorems, *config["theorem_names"]]
     audit(lean, env, targets, theorems)
     print(env["LEAN_PATH"] if args.print_lean_path else build)
 

@@ -16,7 +16,7 @@ For the i.i.d. ZS-channel of [Shemuel, Sabag, and Permuter](https://arxiv.org/pd
 | Unit delay | $[1-h(1/8)]/2 \approx 0.22822$ |
 | Delay of two or more uses | $1-h(1/4) \approx 0.18872$ |
 
-Here $h$ denotes binary entropy in bits. The Lean proofs cover both capacities in Theorem 1 and the strict gain. The delayed-feedback result is proved in Corollary 1 of the paper.
+Here $h$ denotes binary entropy in bits. The [Lean formalization](formalization/README.md#binary-zs-channel-capacities) covers both capacities and the strict gain in Theorem 1, as well as Corollary 1 for every positive integer delay. At delay two, the encoder can use all earlier outputs except the most recent one. Even this much feedback gives no gain.
 
 ## On Decidability of Feedback Gains for Capacity with Finite Lookahead for State-Dependent Channels
 
