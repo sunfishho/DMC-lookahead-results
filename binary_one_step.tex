@@ -1,0 +1,1426 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=.9in,vmargin=.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,needspace}
+\usepackage{xcolor,tikz}
+\definecolor{paperlink}{RGB}{0,0,114}
+\usepackage{subcaption}
+\usepackage[colorlinks=true,linkcolor=paperlink,citecolor=paperlink,urlcolor=paperlink]{hyperref}
+\hypersetup{
+  pdftitle={Feedback Can Increase Capacity of a DMC with One-Step State Lookahead at the Encoder},
+  pdfauthor={Abhiram Gorle, Matthew Ho, and Tsachy Weissman}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\nf}{\mathrm{nf}}
+\newcommand{\fb}{\mathrm{fb}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\given}{|}
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{1.25em}
+\raggedbottom
+\makeatletter
+\renewcommand{\@seccntformat}[1]{\csname the#1\endcsname.\quad}
+\makeatother
+\begin{document}
+
+\begin{center}
+% {\Large\bfseries Feedback and one-step lookahead in a binary channel\par}
+{\Large\bfseries Feedback Can Increase Capacity of a DMC\\
+with One-Step State Lookahead at the Encoder\par}
+\smallskip
+Abhiram Gorle, Matthew Ho, Tsachy Weissman\\
+\texttt{abhiramg@stanford.edu, matthho@stanford.edu, tsachy@stanford.edu} \\
+Department of Electrical Engineering, Stanford University
+\end{center}
+
+\begin{abstract}
+\noindent
+For memoryless channels with i.i.d.\ states, noiseless output feedback leaves capacity unchanged with causal or fully noncausal state information at the encoder. We show that feedback can increase capacity when the encoder accesses each state one use in advance. In the binary channel we consider, a coin toss determines at each use whether the output is the input bit or the current state bit. All state bits and coin tosses are fair and mutually independent. Without feedback, ignoring the states achieves the capacity, which is \(1-h(1/4)\) bits per use, where \(h\) is the binary entropy function. With unit-delay feedback, Shemuel, Sabag, and Permuter previously achieved the higher rate \([1-h(1/8)]/2\) bits per use. We prove that this rate is optimal. When feedback is delayed by two or more channel uses, we also show that capacity returns to the no-feedback value.
+
+
+% For memoryless channels with i.i.d.\ states, noiseless output feedback leaves capacity unchanged with causal or fully noncausal state information at the encoder. We study the capacities of the i.i.d. ZS-channel of Shemuel, Sabag, and Permuter~\cite{ssp} under one-step lookahead both with and without feedback. Without feedback, simply ignoring the states achieves capacity \(1-h(1/4)\) bits per use, where \(h\) is the binary entropy function. With noiseless output feedback, coding over pairs of uses attains the previously established rate \([1-h(1/8)]/2\) bits per use. We prove that this rate is optimal and strictly exceeds the no-feedback capacity. With feedback delayed by two or more channel uses, we show that capacity equals the no-feedback value.
+\end{abstract}
+
+\section{Introduction}
+\textit{Consider a discrete memoryless channel (DMC) with i.i.d.\ states. If the encoder accesses each state one use in advance, can noiseless output feedback increase capacity?}
+
+Shannon~\cite{shannon} characterizes capacity when the encoder accesses each state as it occurs. At the other extreme, Gel’fand and Pinsker~\cite{gp} characterize capacity when the encoder knows the entire state sequence in advance. In neither case does feedback increase capacity~\cite{mw}. For a fixed finite lookahead, Weissman and El Gamal~\cite[Theorem~8]{weg} derive finite-block upper and lower bounds that converge to the no-feedback capacity. They also ask whether feedback can increase capacity when the lookahead is finite and positive~\cite[Sec.~VII]{weg}.
+
+% For memoryless channels with i.i.d. states, Shannon~\cite{shannon} characterized capacity for causal state information at the encoder, while Gel’fand and Pinsker~\cite{gp} characterized capacity for fully noncausal state information. Noiseless output feedback leaves both capacities unchanged~\cite{mw}. For fixed finite lookahead, Weissman and El Gamal~\cite[Theorem~8]{weg} derived finite-block upper and lower bounds that converge to the no-feedback capacity. They also ask whether feedback can increase capacity when the lookahead is finite and positive~\cite[Sec. VII]{weg}.
+
+
+We study this question for the \emph{i.i.d.\ ZS-channel} of Shemuel, Sabag, and Permuter~\cite{ssp} that we describe next. Consider a binary channel with independent and fair state bits. At each use, an independent fair coin determines whether the channel outputs the input bit or the current state bit. Depending on whether the state is zero or one, the channel behaves as a Z-channel or an S-channel, respectively, as shown in Fig.~\ref{fig:zs-law}.
+
+% We consider this question for the i.i.d. ZS-channel. For a related model with the same transition law, Permuter, Asnani, and Weissman~\cite[Sec.~I and Fig.~2]{paw} showed that feedback increases capacity when the decoder observes the state directly and feeds it back to the encoder. Here, by contrast, the decoder observes only the channel outputs, while the encoder has one-step state lookahead—with or without output feedback. In this setting, Shemuel, Sabag, and Permuter~\cite{ssp} established that the causal-state capacity is 1-h(1/4) bits per use, where h denotes binary entropy, and showed that combining one-step lookahead with feedback achieves the strictly higher rate [1-h(1/8)]/2. Whether lookahead alone can already attain this rate, however, was left open.
+
+Shemuel et al.~\cite{ssp} show that the capacity with causal state information at the encoder is \(1-h(1/4)\), where \(h\) denotes binary entropy in bits. With one-step lookahead and noiseless output feedback, they achieve the higher rate \([1-h(1/8)]/2\). Their result leaves open whether the same rate can be achieved with one-step lookahead alone.
+
+% Shemuel, Sabag, and Permuter~\cite{ssp} show the causal-state capacity \(1-h(1/4)\) and show that \([1-h(1/8)]/2\) is achievable with one-step lookahead and noiseless output feedback, where \(h\) is binary entropy in bits. Their result left open whether the same rate could be achieved with one-step lookahead alone.
+
+% For memoryless channels with i.i.d.\ states, Shannon and Gel'fand--Pinsker characterize capacity for causal and fully noncausal state information at the encoder, respectively~\cite{shannon,gp}.
+% Noiseless output feedback leaves both capacities unchanged~\cite{mw}. For fixed finite lookahead, Weissman and El Gamal gave finite-block upper and lower bounds that converge to the no-feedback capacity. They also asked whether feedback can increase capacity at finite positive lookahead~\cite[Theorem~8, \S\S VI--VII]{weg}.
+
+% For the i.i.d.\ ZS-channel, Shemuel, Sabag, and Permuter~\cite{ssp} established the causal-state capacity \(1-h(1/4)\) and showed that \([1-h(1/8)]/2\) is achievable with one-step lookahead and noiseless output feedback, where \(h\) is binary entropy in bits. Their result left open whether the same rate could be achieved with one-step lookahead alone. 
+
+% With one-step lookahead, we show that the no-feedback capacity stays at the causal value and that their feedback rate is optimal. This establishes a strict feedback gain.
+
+% Permuter, Asnani, and Weissman~\cite[\S I and Fig.~2]{paw} established a feedback gain for the same ZS transition law when the decoder observes and feeds back the state. Here, the decoder observes only the channel outputs, and the encoder has one-step state lookahead with or without feedback. 
+
+We show that, without feedback, one-step lookahead leaves capacity at the causal value $1-h(1/4)$. Together with their achievable rate, this establishes a strict feedback gain and answers the question of Weissman and El Gamal~\cite{weg}. We further prove that $[1-h(1/8)]/2$ is the capacity with unit-delay feedback and that the gain vanishes when feedback is delayed by two or more channel uses.
+
+Permuter, Asnani, and Weissman~\cite[Sec.~I, Fig.~2]{paw} also establish a feedback gain for a channel with the same conditional transition law. In their example, the decoder feeds back both the current output and the state for the next channel use. In our setting, the encoder already knows the next state, with or without feedback, and the decoder observes only the channel outputs.
+
+To see why the timing of feedback matters, suppose the encoder sends the second state bit on the first use. The decoder then receives a noisy observation of the state that will govern the second use. The encoder already knows this state. What it learns from feedback is which bit the decoder received. With unit-delay feedback, the encoder can use that bit as its second input.
+
+This example also illustrates the difficulty in proving the converses. Even without feedback, the first output can make the second more predictable. In fact, if the encoder simply sends zero on the second use, the conditional entropy of the second output given the first falls below the causal lower bound $h(1/4)$. The first output, however, contributes a full bit of entropy. Whether the reduction on the second use offsets the increase on the first depends on how the encoder chooses its second input.
+
+% Of the two choices, only the one with feedback reduces the joint entropy of the outputs below $2h(1/4)$.
+
+Both converses account for this tradeoff over an entire block. Following the potential method of amortized analysis~\cite[Sec.~2]{tarjan}, we add the expected change in a potential function to the conditional output entropy at each use. In both converses, the potential returns to its initial value at the end of the block, so these corrections sum to zero. Without feedback (Section~\ref{sec:nf}), the potential tracks whether the input depends on the next state. With feedback (Section~\ref{sec:fb}), we construct a concave piecewise-linear function of the current state posterior given the message and past outputs. We choose this function so that the one-step entropy bound is tight on both uses of the optimal pairwise scheme.
+
+
+
+% To see why the timing of the feedback matters, suppose the encoder sends the second state bit on the first use. The first output is then a noisy observation of the second state. The encoder already knows this state. What it learns from feedback is which bit the decoder saw. With unit-delay feedback, the encoder can use that bit as its second input.
+
+% Now suppose that, without feedback, the encoder simply sends zero on the second use. In both cases, the conditional entropy of the second output given the first falls below the causal lower bound $h(1/4)$. The first output, however, contributes a full bit of entropy. Of the two choices, only the one with feedback brings the joint entropy of the two outputs below $2h(1/4)$. Both converses account for this tradeoff over an entire block. We lower-bound the output entropy given the message by summing one-step inequalities whose correction terms telescope. Without feedback (Section~\ref{sec:nf}), the correction tracks whether the current input depends on the next state. With feedback (Section~\ref{sec:fb}), we use a concave piecewise-linear potential function of the current state posterior given the message and past outputs.
+
+% With one-step lookahead, the current input can depend on the next state. Consequently, the current output can reveal information about the next state, even though the states are independent. As a result, the conditional entropy of an individual output given the message and past outputs can fall below the causal lower bound \(h(1/4)\). Both converses lower-bound the output entropy given the message by summing one-step inequalities with telescoping corrections. Without feedback (Section~\ref{sec:nf}), the correction tracks whether each input depends on the next state. With feedback (Section~\ref{sec:fb}), the correction is determined by a concave piecewise-linear function of the current state posterior given the message and past outputs.
+
+% \newpage
+
+\section{Model and main result}
+\label{sec:model}
+We write \(S^k=(S_1,\ldots,S_k)\) and use the same convention for other sequences. Prefixes of nonpositive length are empty. All logarithms are to base two.
+
+\noindent 
+Consider a block of \(n\) channel uses. Let \(S_1,\ldots,S_n\) denote the state bits and \(D_1,\ldots,D_n\) the selector bits. All \(2n\) bits are mutually independent and fair. For binary input \(X_i\), the output \(Y_i\) is given by
+\[
+Y_i=
+\begin{cases}
+X_i, \text{ } D_i=1,\\
+S_i, \text{ } D_i=0.
+\end{cases}
+\]
+As shown in Fig.~\ref{fig:zs-law}, the channel is a Z-channel when \(S_i=0\) and an S-channel when \(S_i=1\).
+
+% Let the state bits \(S_1,\ldots,S_{n+1}\) and selector bits \(D_1,\ldots,D_n\) be independent fair bits. For binary input \(X_i\), the output \(Y_i\) equals \(X_i\) if \(D_i=1\) and \(S_i\) if \(D_i=0\). State \(0\) allows a \(1\to0\) flip with probability \(1/2\), and state \(1\) allows a \(0\to1\) flip with the same probability. This is the i.i.d.\ ZS-channel~\cite{ssp}.
+\noindent 
+Let \(M\) be uniformly distributed over a finite message set \(\mathcal M_n\), independently of the states and selectors.
+
+% For blocklength \(n\), let the message \(M\) be uniform on a set \(\mathcal M_n\)
+% and let \(\Omega\) be the encoder's private randomness, with \(M\), \(\Omega\),
+% \(S^{n+1}\), and \(D^n\) mutually independent, where \(S^k = (S_1,\ldots,S_k)\)
+% and \(Y^0\) is empty. 
+\noindent 
+The encoder has one-step state lookahead. Before choosing \(X_i\), it observes \(S^{k_i}\), where \(k_i=\min\{i+1,n\}\). With unit-delay noiseless output feedback, the encoder also observes \(Y^{i-1}\). For a deterministic encoder, the inputs are
+\[
+X_i=
+\begin{cases}
+f_i(M,S^{k_i}), & \text{without feedback},\\
+f_i(M,S^{k_i},Y^{i-1}), & \text{with feedback}.
+\end{cases}
+\]
+
+
+\begin{figure}[!ht]
+\centering
+\renewcommand{\thesubfigure}{(\alph{subfigure})}
+\begin{tikzpicture}[
+  x=1pt,y=1pt,font=\small,>=stealth,
+  every node/.style={inner sep=1.8pt},
+  block/.style={draw,minimum height=23pt,minimum width=52pt},
+  bit/.style={circle,draw,minimum size=14pt,inner sep=0pt},
+  feedback/.style={->,dash pattern=on 3pt off 2pt}]
+
+  % (a) Encoder side information and output feedback
+  \node[block] (encoder) at (54,0) {Encoder};
+  \node[block,minimum width=62pt] (channel) at (144,0) {ZS-channel};
+  \node[block] (decoder) at (234,0) {Decoder};
+  \draw[->] (-4,0) -- node[above] {$M$} (encoder);
+  \draw[->] (encoder) -- node[above] {$X_i$} (channel);
+  \draw[->] (channel) -- node[above] {$Y_i$} (decoder);
+  \draw[->] (decoder) -- node[above] {$\widehat M$} (288,0);
+
+  \node (states) at (94,48) {$S^n$};
+  \draw (states.south) -- (94,37);
+  \fill (94,37) circle (1.15pt);
+  \draw[->] (94,37) -| node[pos=.73,right] {$S^{k_i}$} (encoder.north);
+  \draw[->] (94,37) -| node[pos=.73,right] {$S_i$} (132,11.5);
+  \node at (156,48) {$D_i$};
+  \draw[->] (156,41) -- (156,11.5);
+
+  \fill (191.5,0) circle (1.25pt);
+  \node[draw,minimum width=47pt,minimum height=17pt]
+    (delay) at (144,-36) {Unit delay};
+  \draw[feedback] (191.5,0) |- (delay.east);
+  \draw[feedback] (delay.west) -|
+    node[pos=.25,above=1pt] {$Y^{i-1}$} (encoder.south);
+
+  \node at (144,-57)
+    {\phantomsubcaption\label{fig:zs-model}\thesubfigure};
+
+  % (b) Conditional Z- and S-channels
+  \foreach \offset/\state in {313/0,405/1}{
+    \begin{scope}[shift={(\offset,0)}]
+      \node at (29,48) {$S_i=\state$};
+      \node at (0,30) {$X_i$};
+      \node at (58,30) {$Y_i$};
+      \node[bit] (x0) at (0,15) {$0$};
+      \node[bit] (x1) at (0,-27) {$1$};
+      \node[bit] (y0) at (58,15) {$0$};
+      \node[bit] (y1) at (58,-27) {$1$};
+
+      \ifnum\state=0\relax
+        \draw[->] (x0) -- node[above] {$1$} (y0);
+        \draw[->] (x1) -- node[below] {$1/2$} (y1);
+        \draw[->] (x1) -- (y0);
+        \node at (42,-10) {$1/2$};
+      \else
+        \draw[->] (x0) -- node[above] {$1/2$} (y0);
+        \draw[->] (x1) -- node[below] {$1$} (y1);
+        \draw[->] (x0) -- (y1);
+        \node at (42,-2) {$1/2$};
+      \fi
+    \end{scope}
+  }
+
+  \node at (388,-57)
+    {\phantomsubcaption\label{fig:zs-law}\thesubfigure};
+
+\end{tikzpicture}%
+\caption{The i.i.d.\ ZS-channel with one-step state lookahead.
+(a)~The encoder observes $S^{k_i}$, where $k_i=\min\{i+1,n\}$,
+and, with feedback, the past outputs $Y^{i-1}$ (dashed path).
+The decoder observes only $Y^n$.
+(b)~The conditional Z- and S-channels corresponding to $S_i=0$
+and $S_i=1$, respectively.}
+\label{fig:zs-channel}
+\end{figure}
+
+% \begin{figure}[!ht]
+% \centering
+% % (a) Encoder side information and output feedback. (b) Conditional channels.
+% \begin{tikzpicture}[
+%   x=1pt,y=1pt,font=\small,>=stealth,
+%   every node/.style={inner sep=1.8pt},
+%   block/.style={draw,minimum height=23pt,minimum width=52pt},
+%   bit/.style={circle,draw,minimum size=14pt,inner sep=0pt},
+%   feedback/.style={->,dash pattern=on 3pt off 2pt}]
+%   \node[block] (encoder) at (54,0) {Encoder};
+%   \node[block,minimum width=62pt] (channel) at (144,0) {ZS-channel};
+%   \node[block] (decoder) at (234,0) {Decoder};
+%   \draw[->] (-4,0) -- node[above] {$M,\Omega$} (encoder);
+%   \draw[->] (encoder) -- node[above] {$X_i$} (channel);
+%   \draw[->] (channel) -- node[above] {$Y_i$} (decoder);
+%   \draw[->] (decoder) -- node[above] {$\widehat M$} (288,0);
+
+%   \node (states) at (94,48) {$S^n$};
+%   \draw (states.south) -- (94,37);
+%   \fill (94,37) circle (1.15pt);
+%   \draw[->] (94,37) -| node[pos=.73,right] {$S^{k_i}$} (encoder.north);
+%   \draw[->] (94,37) -| node[pos=.73,right] {$S_i$} (132,11.5);
+%   \node at (156,48) {$D_i$};
+%   \draw[->] (156,41) -- (156,11.5);
+
+%   \fill (191.5,0) circle (1.25pt);
+%   \node[draw,minimum width=47pt,minimum height=17pt] (delay) at (144,-36) {Unit delay};
+%   \draw[feedback] (191.5,0) |- (delay.east);
+%   \draw[feedback] (delay.west) -| node[pos=.25,above=1pt] {$Y^{i-1}$} (encoder.south);
+%   \node at (144,-57) {(a)};
+
+%   \foreach \offset/\state in {313/0,405/1}{
+%     \begin{scope}[shift={(\offset,0)}]
+%       \node at (29,48) {$S_i=\state$};
+%       \node at (0,30) {$X_i$};
+%       \node at (58,30) {$Y_i$};
+%       \node[bit] (x0) at (0,15) {$0$};
+%       \node[bit] (x1) at (0,-27) {$1$};
+%       \node[bit] (y0) at (58,15) {$0$};
+%       \node[bit] (y1) at (58,-27) {$1$};
+%       \ifnum\state=0\relax
+%         \draw[->] (x0) -- node[above] {$1$} (y0);
+%         \draw[->] (x1) -- node[below] {$1/2$} (y1);
+%         \draw[->] (x1) -- (y0);
+%         \node at (42,-10) {$1/2$};
+%       \else
+%         \draw[->] (x0) -- node[above] {$1/2$} (y0);
+%         \draw[->] (x1) -- node[below] {$1$} (y1);
+%         \draw[->] (x0) -- (y1);
+%         \node at (42,-2) {$1/2$};
+%       \fi
+%     \end{scope}
+%   }
+%   \node at (388,-57) {(b)};
+% \end{tikzpicture}%
+% \caption{The i.i.d.\ ZS-channel with one-step state lookahead. (a)~The encoder observes $S^{k_i}$, where $k_i=\min\{i+1,n\}$, and, with feedback, the past outputs $Y^{i-1}$ (dashed path). The decoder observes only $Y^n$. (b)~The conditional Z- and S-channels corresponding to $S_i=0$ and $S_i=1$, respectively.}
+% \label{fig:zs-channel}
+% \end{figure}
+
+
+% With \(k_i = \min\{i+1,n\}\), the time-\(i\) inputs
+% without and with noiseless output feedback are
+% \[
+%  X_i = f_i(M,\Omega,S^{k_i}) \quad\text{or}\quad
+%  X_i = f_i(M,\Omega,S^{k_i},Y^{i-1}),
+% \]
+% respectively. The encoder cannot observe the auxiliary bit \(S_{n+1}\).
+\noindent 
+The decoder \(\phi_n\) estimates \(M\) from \(Y^n\) alone, with average error probability \mbox{\(P_e^{(n)}=\Pr(\phi_n(Y^n)\ne M)\)}. It suffices to consider deterministic encoders. Suppose the encoder uses a private random seed independent of \(M,S^n,D^n\). Each value of the seed specifies a deterministic strategy. With the decoder fixed, \(P_e^{(n)}\) is the average of the error probabilities of these strategies, so at least one has error probability at most \(P_e^{(n)}\).
+
+\noindent
+A rate \(R\) is achievable if there exists a sequence of codes, one for each blocklength \(n\), such that
+\[
+P_e^{(n)}\to0
+\text{ and }
+\liminf_{n\to\infty}\frac1n\log_2|\mathcal M_n|\ge R.
+\]
+\noindent 
+The capacity in each setting is the supremum of achievable rates. We denote the capacities without and with noiseless output feedback by \(C_1^{\mathrm{nf}}\) and \(C_1^{\mathrm{fb}}\), respectively.
+
+\noindent
+For use in the converses, let \(S_{n+1}\) be an additional fair bit independent of \((M,S^n,D^n)\). The encoder never observes \(S_{n+1}\). Allowing the encoder to observe \(S_{n+1}\) on the final use would not change capacity, since this independent bit could be generated using private randomness.
+
+% The decoder \(\phi_n\) estimates \(M\) from \(Y^n\) alone, with average error probability \(P_e^{(n)} = \Pr(\phi_n(Y^n) \ne M)\). A rate \(R\) is achievable if a sequence of blocklength-\(n\) codes, one for each \(n\), satisfies \(P_e^{(n)} \to 0\) and
+% \(\liminf_{n\to\infty} n^{-1}\log_2|\mathcal M_n| \ge R\). Let \(C_1^{\nf}\) and \(C_1^{\fb}\) denote the capacities (suprema of achievable rates) in the two settings.
+
+\Needspace{9\baselineskip}
+\begin{theorem}\label{thm:capacity}
+% With one-step state lookahead, the capacities without and with noiseless
+% output feedback are
+% \[
+%  C_1^{\nf} = 1 - h(1/4) \approx 0.18872, \text{ }
+%  C_1^{\fb} = \tfrac12\bigl[1 - h(1/8)\bigr] \approx 0.22822 .
+% \]
+For the i.i.d.\ ZS-channel with one-step state lookahead at the encoder, the capacities without and with noiseless output feedback are
+\[
+\begin{aligned}
+C_1^{\mathrm{nf}}&=1-h(1/4)\approx0.18872,\\
+C_1^{\mathrm{fb}}&=\frac{1-h(1/8)}{2}\approx0.22822,
+\end{aligned}
+\]
+respectively, in bits per channel use.\footnote{Sections~\ref{sec:ach}--\ref{sec:fb} and Appendix~\ref{app:local} give the full proof. We have also formalized both capacity formulas and the strict feedback gain in Lean. The \href{https://github.com/sunfishho/DMC-lookahead-results/blob/fda68704ca66e2b7672f184536c6b98fd6c23052/formalization/ZSCapacities.lean}{formalization} and \href{https://github.com/sunfishho/DMC-lookahead-results/blob/fda68704ca66e2b7672f184536c6b98fd6c23052/formalization/comparator/verification.md\#binary-zs-channel-replay}{verification record} are maintained in the GitHub repository at \mbox{\url{https://github.com/sunfishho/DMC-lookahead-results}}.}
+\end{theorem}
+\noindent
+The resulting feedback gain is
+\begin{equation}
+ 0 < C_1^{\fb}-C_1^{\nf}
+ = \frac{1}{16}\log_2\!\left(\frac{7^7}{3^{12}}\right)
+ \approx 0.03950 \text{ bits per use}.
+ \label{eq:gain}
+\end{equation}
+For comparison, let \(C_0^{\mathrm{nf}}\) and \(C_0^{\mathrm{fb}}\) denote the capacities without and with noiseless output feedback, respectively, when the encoder observes the states causally (\(k_i=i\)). Then
+% Let \(C_0^{\nf}\) and
+% \(C_0^{\fb}\) denote the capacities with causal state information (\(k_i = i\)).
+% Then
+\[
+ \boxed{C_0^{\nf} = C_0^{\fb} = C_1^{\nf} < C_1^{\fb}} .
+\]
+Both converses rely on lower bounds on the conditional output entropy \(H(Y^n| M)\). By Fano's inequality and \(H(Y^n)\le n\), any blocklength-\(n\) code with average error probability \(P_e^{(n)}\) satisfies
+\begin{equation}
+ (1 - P_e^{(n)})\log_2|\mathcal M_n| \ \le\ n - H(Y^n\given M) + 1 .
+ \label{eq:fano}
+\end{equation}
+Consequently, if every code satisfies \(H(Y^n\given M)\ge n\alpha\), then capacity is at most \(1-\alpha\).
+
+% Consequently, any lower bound \(H(Y^n\given M) \ge nc\) valid for every code
+% implies capacity at most \(1 - c\), since \(P_e^{(n)} \to 0\) along any
+% achievable sequence.
+
+\noindent
+For a causal encoder, \(Y^{i-1}\) is a function of \((M,S^{i-1},D^{i-1})\). Thus, \(S_i\) is independent of \((M,Y^{i-1})\), even in the presence of feedback. By the channel law and the independence of \(D_i\) from \((M,Y^{i-1},X_i,S_i)\),
+\[
+\begin{aligned}
+\Pr(Y_i=1| M,Y^{i-1})
+&=\frac14+\frac12\Pr(X_i=1\given M,Y^{i-1})\\
+&\in[1/4,3/4].
+\end{aligned}
+\]
+By symmetry and concavity of \(h\), we obtain \(H(Y_i| M,Y^{i-1})\ge h(1/4)\). Summing over \(i\) and applying~\eqref{eq:fano} gives \(C_0^{\mathrm{fb}}\le1-h(1/4)\). Ignoring the states achieves this rate without feedback (Section~\ref{sec:ach}), establishing \(C_0^{\mathrm{nf}}=C_0^{\mathrm{fb}}=1-h(1/4)\).
+
+\noindent
+With one-step lookahead, however, \(S_i\) need not be independent of \((M,Y^{i-1})\). For \(i\ge2\), the encoder already knows \(S_i\) when choosing \(X_{i-1}\), so \(Y_{i-1}\) can reveal information about the current state.
+
+% For the causal comparison (\(k_i = i\)), fix \((M,\Omega,S^{i-1},Y^{i-1})\). A
+% causal encoder then has \(X_i = x(S_i)\) for a binary map \(x\). Since \(S_i\)
+% and \(D_i\) remain independent fair bits, the conditional probability of \(Y_i
+% = 1\) is \([1 + x(0) + x(1)]/4\), which lies in \([1/4, 3/4]\). Hence
+% \[
+%  H(Y_i\given M,Y^{i-1}) \ge H(Y_i\given M,\Omega,S^{i-1},Y^{i-1}) \ge h(1/4) .
+% \]
+% Summing by the chain rule and applying~\eqref{eq:fano} bounds \(C_0^{\fb}\) by
+% \(1 - h(1/4)\), while ignoring the states attains this rate without feedback
+% (Section~\ref{sec:ach}).
+
+% \Needspace{29\baselineskip}
+\section{Achievability}\label{sec:ach}
+Without feedback, ignoring the state sequence induces a memoryless binary symmetric channel (BSC) with crossover probability \(1/4\), since \(Y_i\ne X_i\) if and only if \(D_i=0\) and \(S_i\ne X_i\). Coding over this channel achieves \(1-h(1/4)\) bits per use.
+
+\Needspace{10\baselineskip}
+\noindent
+With feedback, we code over pairs of channel uses to attain the rate \([1-h(1/8)]/2\) established by Shemuel, Sabag, and Permuter~\cite{ssp}. For each coded bit \(u\in\{0,1\}\), we choose the inputs so that \(Y_1\oplus Y_2=u\) whenever at least one of the two selectors chooses the input. To this end, the encoder sends
+\[
+X_1=S_2\oplus u,
+\text{ }
+X_2=Y_1\oplus u,
+\]
+using one-step lookahead for \(X_1\) and feedback for \(X_2\). Here, \(\oplus\) denotes addition modulo two.
+% With feedback, the rate \([1 - h(1/8)]/2\) of Shemuel, Sabag, and
+% Permuter~\cite{ssp} is attained by coding over pairs of uses. To convey a
+% coded bit \(u \in \{0,1\}\), the encoder sends
+% \[
+%  X_1 = S_2 \oplus u, \text{ } X_2 = Y_1 \oplus u,
+% \]
+% using one-step lookahead for \(X_1\) and feedback for \(X_2\). The decoder takes the parity \(Y_1 \oplus Y_2\), where \(\oplus\) denotes addition modulo two. 
+\noindent 
+The decoder computes the parity \(Y_1\oplus Y_2\). If \(D_2=1\), then
+\[
+Y_1\oplus Y_2=Y_1\oplus X_2=u.
+\]
+If \(D_2=0\) and \(D_1=1\), then
+\[
+Y_1\oplus Y_2=X_1\oplus S_2=u.
+\]
+The parity can therefore differ from \(u\) only when \(D_1=D_2=0\), an event with probability \(1/4\). In this case, the parity \(S_1\oplus S_2\) is a fair bit independent of \(u\). Thus, for either value of \(u\),
+\[
+\Pr(Y_1\oplus Y_2\ne u)=\frac14\cdot\frac12=\frac18.
+\]
+
+% If \(D_2 = 1\), then \(Y_2 = Y_1 \oplus u\). If \(D_2 = 0\) and \(D_1 = 1\), the outputs are \(S_2 \oplus u\) and \(S_2\). The parity equals \(u\) in both cases. With probability \(1/4\), both selectors choose the state and the parity is the fair bit \(S_1 \oplus S_2\). The resulting crossover probability is \(1/8\).
+\noindent 
+Since disjoint pairs use independent states and selectors, parity errors occur independently across pairs. The decoder thus observes the coded bits through a memoryless BSC with crossover probability \(1/8\). By the channel coding theorem, any rate below \(1-h(1/8)\) bits per pair is achievable. Since each pair occupies two channel uses, this gives an achievable rate of \([1-h(1/8)]/2\) bits per channel use. For odd blocklengths, the encoder sends a fixed bit on the last use and the decoder ignores the corresponding output.
+
+% Applying this construction to successive pairs induces a memoryless binary symmetric channel with crossover probability \(1/8\) from the coded bits to the corresponding parities, since the pairs use independent states and selectors. The channel coding theorem therefore gives every rate below \(1-h(1/8)\) bits per pair, or below \([1-h(1/8)]/2\) bits per channel use. For odd blocklengths, transmit a fixed symbol on the final use and discard its output.
+% \end{document}
+\Needspace{11\baselineskip}
+\section{Converse without Feedback}\label{sec:nf}
+
+% Fix a no-feedback code of blocklength \(n\) and condition on \((M,\Omega)=(m,\omega)\). Each
+% \(X_i\) is then a deterministic function of \(S^{i+1}\). For
+% \(1 \le i \le n\), let \(A_i \in \{0,1\}\) indicate whether flipping
+% \(S_{i+1}\) with \(S^i\) fixed changes \(X_i\). Thus \(A_i\) is a function
+% of \(S^i\). Set \(A_0 = 0\); since \(X_n\) ignores \(S_{n+1}\), we also
+% have \(A_n = 0\).
+
+% For \(i \ge 2\), \(X_{i-1}\) can depend on \(S_i\), so the previous output
+% can carry information about the current state. Then
+% \(H(Y_i \given Y^{i-1})\) can fall below the causal bound \(h(1/4)\).
+
+% For a two-use example, take \(X_1=S_2\) and \(X_2=0\). Given either value of \(S_2\), \(Y_1\) differs from \(S_2\) with probability \(1/4\). Thus \(Y_1\) is fair. The conditional probability of \(Y_2=1\) is \(1/8\) given \(Y_1=0\) and \(3/8\) given \(Y_1=1\). By strict concavity of \(h\),
+% \begin{equation*}
+%  H(Y_2\given Y_1)=\tfrac12\bigl[h(1/8)+h(3/8)\bigr]<h(1/4).
+% \end{equation*}
+
+Consider a no-feedback code of blocklength \(n\). By~\eqref{eq:fano}, it suffices to show that
+\[
+H(Y^n| M)\ge nh(1/4).
+\]
+Fix \(M=m\) and suppress this conditioning until we average over the message. Each \(X_i\) is then a deterministic function of \(S^{i+1}\).
+The causal-state argument in Section~\ref{sec:model} relies on the fact that \(S_i\) remains fair given \((M,Y^{i-1})\). With one-step lookahead, however, \(X_{i-1}\) can depend on \(S_i\) for \(i\ge2\). Consequently, \(Y_{i-1}\) can reveal information about \(S_i\), and \(H(Y_i\given Y^{i-1})\) can fall below \(h(1/4)\).
+
+For example, consider two channel uses and take \(X_1=S_2\) and \(X_2=0\). The channel from \(S_2\) to \(Y_1\) is a BSC with crossover probability \(1/4\). Since \(S_2\) is fair, so is \(Y_1\). Moreover, since \(X_2=0\), we have
+\[
+\begin{aligned}
+\Pr(Y_2=1\given Y_1=y)
+&=\frac12\Pr(S_2=1\given Y_1=y)\\
+&=
+\begin{cases}
+1/8,&y=0,\\
+3/8,&y=1.
+\end{cases}
+\end{aligned}
+\]
+By strict concavity of \(h\),
+\[
+H(Y_2\given Y_1)
+=\frac12\bigl[h(1/8)+h(3/8)\bigr]
+<h(1/4).
+\]
+In this example, the reduction in \(H(Y_2\given Y_1)\) is more than offset by the increase in \(H(Y_1)\) to one bit. Both effects arise from the dependence of \(X_1\) on \(S_2\).
+\subsection{One-step entropy bound}
+\noindent
+For \(1\le i<n\), let \(A_i\) indicate whether flipping \(S_{i+1}\) while holding \(S^i\) fixed changes \(X_i\). That is,
+\[
+ A_i:=\mathbf 1\{f_i(m,S^i,0)\ne f_i(m,S^i,1)\}.
+\]
+Thus, \(A_i\) is a function of \(S^i\). We set \(A_0=0\). Since the encoder does not observe \(S_{n+1}\), we also set \(A_n=0\).
+The following lemma quantifies this tradeoff for an arbitrary no-feedback code.
+
+% The following lemma bounds each conditional output entropy by introducing a correction that telescopes upon summation.
+
+\begin{lemma}[One-step entropy bound without feedback]\label{lem:nf}
+Let \(c:=1-h(1/4)\). For each fixed message, every no-feedback encoder satisfies
+\begin{equation}
+ H(Y_i\given Y^{i-1}) \ \ge\ h(1/4) + c\bigl(\E A_i - \E A_{i-1}\bigr)
+ \qquad (1\le i\le n).
+ \label{eq:nf}
+\end{equation}
+\end{lemma}
+\noindent
+In the two-use example, \(A_1=1\) and \(Y_1\) is fair, so the bound holds with equality on the first use.
+
+\begin{proof}
+Fix \(i\in\{1,\ldots,n\}\). With one-step lookahead, \(Y^{i-2}\) is independent of \(S_i\), whereas \(Y_{i-1}\) may depend on \(S_i\) for \(i\ge2\). Let
+\[
+W_i=(S^{i-1},D^{i-2}),
+\]
+where prefixes of nonpositive length are empty. For \(j\le i-2\), \(Y_j\) is a function of \((S^{j+1},D_j)\), so \(W_i\) determines \(Y^{i-2}\). For \(i\ge2\), we leave \(D_{i-1}\) out of \(W_i\) so that \(Y_{i-1}\) remains a noisy observation of \(S_i\) whenever \(A_{i-1}=1\). Conditioning on \(W_i\) gives
+\[
+\begin{aligned}
+H(Y_i\given Y^{i-1})
+&\ge H(Y_i\given Y^{i-1},W_i)=H(Y_i\given Y_{i-1},W_i),
+\end{aligned}
+\]
+where we set \(Y_0=0\).
+% Fix \(i \in \{1,\ldots,n\}\) and set \(W_i = (S^{i-1}, D^{i-2})\), where
+% prefixes of nonpositive length are empty. The prefix \(S^{i-1}\) determines
+% \(q := A_{i-1} \in \{0,1\}\). For \(j \le i-2\), \(Y_j\) is a function of
+% \((S^{j+1}, D_j)\), so \(W_i\) also determines \(Y^{i-2}\). Hence
+% \[
+%  H(Y_i\given Y^{i-1}) \ge H(Y_i\given Y^{i-1}, W_i) = H(Y_i\given Y_{i-1}, W_i),
+% \]
+% where \(Y_0\) is constant.
+Now, fix a realization \(W_i=w\) and write
+\[
+ Z=Y_{i-1},\quad S=S_i,\quad T=S_{i+1},\quad Y=Y_i.
+\]
+Under this conditional law, the bits \(S,T,D_i\), together with \(D_{i-1}\) when \(i\ge2\), remain independent and fair. Consider first \(i\ge2\). At time \(i-1\), the encoder observes the states through \(S_i\). Since \(W_i\) fixes \(S^{i-1}\), only \(S_i=S\) remains random among these states. We may therefore write \(X_{i-1}=v(S)\) for some Boolean function \(v\). Writing \(b=S_{i-1}\), the channel law gives
+\[
+ Z=
+ \begin{cases}
+ v(S), & D_{i-1}=1,\\
+ b, & D_{i-1}=0.
+ \end{cases}
+\]
+For \(i=1\), take \(v\equiv0\) and \(b=0\). Then \(Z=Y_0=0\) for either outcome of an auxiliary independent fair selector.
+
+\noindent
+The current input has the form \(X_i=f(S,T)\). Since the encoder receives no feedback, the same function \(f\) applies for every possible value of \(Z\). Since \(W_i\) fixes \(S^{i-1}\), it also fixes \(A_{i-1}\). Define
+\[
+ q:=A_{i-1}=\mathbf 1\{v(0)\ne v(1)\},\text{ } t:=\mathbb E[A_i\given W_i=w].
+\]
+% Thus, \(q\) indicates whether the previous input depends on the current state \(S\). Since \(S\) is fair, \(t\) is the fraction of the two rows of \(f\) that depend on the next state \(T\). It therefore suffices to establish the local entropy bound
+Since \(S\) is fair, \(t\) is the fraction of nonconstant rows of \(f\). Applying Lemma~\ref{lem:local} of Appendix~\ref{app:local} gives
+\begin{equation}
+ H(Y\given Z) \ \ge\ h(1/4) + c(t - q) .
+ \label{eq:local}
+\end{equation}
+% Now, fix a realization of \(W_i\) and write \(Z=Y_{i-1}\), \(S=S_i\),
+% \(T=S_{i+1}\), and \(Y=Y_i\). The bits \(S,T,D_i\), together with
+% \(D_{i-1}\) when \(i\ge2\), remain independent and fair. Since the encoder
+% has no feedback, \(X_i=f(S,T)\) for a Boolean table \(f\) that is the same
+% for every realized \(Z\). The quantity \(t=\E[A_i\given W_i]\) is the
+% fraction of rows \(f(s,\cdot)\) that depend on \(T\). It suffices to prove
+% \begin{equation}
+%  H(Y\given Z) \ \ge\ h(1/4) + \frac16(t - q) .
+%  \label{eq:local}
+% \end{equation}
+
+% When \(q=0\), \(Z\) is independent of \((S,Y)\). At \(i=1\), \(Z=Y_0\)
+% is constant. For \(i\ge2\), \(W_i\) fixes \(S_{i-1}\) and \(X_{i-1}\), so
+% \(Z\) depends only on the independent selector \(D_{i-1}\).
+
+% When \(q = 1\) (so \(i \ge 2\)), \(X_{i-1}\) is a nonconstant function of
+% \(S\) alone given \(W_i\), hence \(X_{i-1} = S \oplus c\) for some constant
+% \(c \in \{0,1\}\). From the channel law,
+% \[
+%  Z \oplus S_{i-1} = D_{i-1}(S \oplus c \oplus S_{i-1}) .
+% \]
+% Replace \(Z\) by \(Z \oplus S_{i-1}\). Since \(W_i\) fixes \(S_{i-1}\), this only relabels the values of \(Z\). If \(c \oplus S_{i-1} = 1\), also
+% complement \(S, X_i, Y\) together. This preserves the channel law at use
+% \(i\) and the fraction \(t\) of rows that depend on \(T\). In the new
+% labels the observation is \(Z = D_{i-1}S\), with the same conditional
+% entropy. 
+\noindent
+Averaging over \(W_i\) and using the law of iterated expectations, we obtain
+\[
+\begin{aligned}
+H(Y_i\given Y_{i-1},W_i)
+&\ge h(1/4)+c\bigl(\mathbb E A_i-\mathbb E A_{i-1}\bigr).
+\end{aligned}
+\]
+Combining this with the initial conditioning inequality proves~\eqref{eq:nf}.
+% Appendix~\ref{app:local} verifies~\eqref{eq:local} for \(q \in \{0,1\}\).
+% Averaging over \(W_i\) gives~\eqref{eq:nf}.
+\end{proof}
+
+% Under the fixed message and private randomness, the chain rule and
+% Lemma~\ref{lem:nf} give
+% \[
+%  H(Y^n) \ge n h(1/4) + \frac16\sum_{i=1}^n\bigl(\E A_i - \E A_{i-1}\bigr)
+%  = n h(1/4) + \frac16(\E A_n - \E A_0) = n h(1/4) .
+% \]
+% Averaging over \((M,\Omega)\) then gives
+% \(H(Y^n\given M) \ge H(Y^n\given M,\Omega) \ge n h(1/4)\), and~\eqref{eq:fano}
+% yields \(C_1^{\nf} \le 1 - h(1/4)\).
+\noindent
+For each message \(m\), summing~\eqref{eq:nf}
+over $i$ and applying the chain rule gives
+\begin{align*}
+H(Y^n)
+&=\sum_{i=1}^n H(Y_i\given Y^{i-1})\ge nh(1/4)+c(\E A_n-\E A_0)=nh(1/4),
+\end{align*}
+where the correction terms telescope and $A_0=A_n=0$.
+Averaging over \(M\) yields
+\[
+H(Y^n\given M)\ge nh(1/4).
+\]
+It follows from~\eqref{eq:fano} that $C_1^{\nf}\le 1-h(1/4)$.
+Together with the achievable rate in Section~\ref{sec:ach},
+this establishes
+\[
+C_1^{\nf}=1-h(1/4).
+\]
+\subsection{Delayed feedback}
+% Delay-two provenance: earlier project notes, 11_standalone_proof.md, lines 483--486.
+With a delay of two channel uses, the encoder chooses \(X_i\) before observing \(Y_{i-1}\). The available feedback is precisely \(Y^{i-2}\), which we recovered from the message and \(W_i\) in the proof of Lemma~\ref{lem:nf}. We show that the same reconstruction is possible even when the earlier inputs depend on feedback.
+
+\begin{corollary}[Delayed feedback]\label{cor:delay}
+% For an integer \(d\ge1\), let \(C_{1,d}\) be the capacity with one-step state lookahead when noiseless feedback gives the encoder \(Y^{\max\{0,i-d\}}\) at time \(i\)~\cite{hspk}. Then \(C_{1,1}=C_1^{\fb}\) and \(C_{1,d}=C_1^{\nf}\) for every \(d\ge2\).
+Following the delay convention of Huleihel et al.~\cite{hspk}, let \(C_{1,d}\) denote the capacity with one-step state lookahead when the encoder observes \(Y^{\max\{0,i-d\}}\) through noiseless feedback before choosing \(X_i\). For every integer \(d\ge1\),
+\[
+C_{1,d}=
+\begin{cases}
+C_1^{\mathrm{fb}},&d=1,\\
+C_1^{\mathrm{nf}},&d\ge2.
+\end{cases}
+\]
+\end{corollary}
+
+\begin{proof}
+% It suffices to upper-bound \(C_{1,2}\), since the encoder sees fewer outputs at larger delays. 
+
+For \(d=1\), the encoder observes \(Y^{i-1}\), so \(C_{1,1}=C_1^{\mathrm{fb}}\) by definition. For \(d\ge2\), we have
+\[
+C_1^{\mathrm{nf}}\le C_{1,d}\le C_{1,2},
+\]
+since the encoder can ignore feedback or simulate a larger delay. It therefore suffices to show that \(C_{1,2}\le C_1^{\mathrm{nf}}\). Fix a code with feedback delay two and condition on \(M=m\). With prefixes of nonpositive length taken to be empty, the encoder chooses
+\[
+X_i=f_i(m,S^{k_i},Y^{i-2}).
+\]
+For \(i<n\), let \(A_i\) indicate whether flipping \(S_{i+1}\) changes \(X_i\) when \(S^i\) and \(Y^{i-2}\) are held fixed. Set \(A_0=A_n=0\).
+% Fix \((M,\Omega)=(m,\omega)\). At time \(i\), the input is \(X_i=f_i(m,\omega,S^{k_i},Y^{\max\{0,i-2\}})\), where \(k_i=\min\{i+1,n\}\). For \(i<n\), let \(A_i\) indicate whether flipping \(S_{i+1}\) changes \(X_i\) when \(S^i\) and the observed outputs are held fixed. Set \(A_0=A_n=0\).
+\noindent
+
+Given $W_i=(S^{i-1},D^{i-2})$, we can reconstruct the feedback history $Y^{i-2}$ available at time $i$ one output at a time. Indeed, for each $j\le i-2$, we have $k_j=j+1\le i-1$, so $W_i$ contains both $S^{k_j}$ and $D_j$. By the time we reach use $j$, the feedback $Y^{j-2}$ has already been reconstructed.
+The encoding rule therefore determines $X_j$, and the channel law then determines $Y_j$.
+% Given \(W_i=(S^{i-1},D^{i-2})\), we can reconstruct \(Y_1,\ldots,Y_{i-2}\) in order. Indeed, for each \(j\le i-2\), \(W_i\) contains \(S^{k_j}\) and \(D_j\), and the earlier outputs needed to determine \(X_j\) have already been reconstructed.
+
+% We first show that $W_i=(S^{i-1},D^{i-2})$ determines the entire feedback history $Y^{i-2}$ available at time $i$. To see this, we can proceed chronologically from the first channel use. For each $j\le i-2$, $W_i$ contains both $S^{k_j}$ and $D_j$. Since the feedback $Y^{j-2}$ available at time $j$ has already been determined, we can recover $X_j$ and hence $Y_j$.
+
+Once \(W_i\) is fixed, so is the entire feedback history available to the encoder at time \(i\). The current input therefore has the form \(X_i=f(S_i,S_{i+1})\). Since the encoder has yet to observe \(Y_{i-1}\), the same function \(f\) applies for every possible value of \(Y_{i-1}\).
+
+For \(i\ge2\), the same reasoning gives \(X_{i-1}=v(S_i)\) for some Boolean function \(v\) determined by \(W_i\). In particular, \(W_i\) determines whether \(v\) is constant and hence determines \(A_{i-1}\). Under this conditioning, \(S_i,S_{i+1},D_i\) and, for \(i\ge2\), \(D_{i-1}\) remain independent and fair.
+
+The local entropy bound~\eqref{eq:local} therefore applies. As in the no-feedback converse, averaging over $W_i$ and summing over $i$ gives \(H(Y^n\given M=m)\ge nh(1/4)\). Averaging over \(M\) then yields
+\[
+H(Y^n\given M)\ge nh(1/4).
+\]
+It follows from~\eqref{eq:fano} that
+$C_{1,2}\le1-h(1/4)=C_1^{\nf}$.
+
+% For each \(j\le i-2\), \(W_i=(S^{i-1},D^{i-2})\) contains \(S^{k_j}\) and \(D_j\). Starting from the empty output history, \(W_i\) determines \(X_j\) and then \(Y_j\) in order, using the outputs already determined at each step. Thus \(W_i\) determines \(q=A_{i-1}\) and the feedback available to \(X_i\). Given \(W_i\), the same Boolean table \(f(S_i,S_{i+1})\) gives \(X_i\) for every value of \(Y_{i-1}\). Under this conditioning, \(X_{i-1}\) is a function of \(S_i\) alone for \(i\ge2\), and the fresh state and selector bits remain independent and fair. The local bound~\eqref{eq:local} therefore applies. The same telescoping argument gives \(C_{1,2}\le C_1^{\nf}\). 
+
+% Ignoring feedback attains \(C_1^{\nf}\) at every delay.
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+% Only the dependencies relevant to the delay threshold are shown.
+\begin{tikzpicture}[
+    x=1pt,y=1pt,font=\small,>=stealth,
+    every node/.style={inner sep=2pt}]
+  \node (s) at (0,38) {$S_i$};
+  \node (xl) at (-162,0) {$X_{i-1}$};
+  \node (yl) at (-72,0) {$Y_{i-1}$};
+  \node (xr) at (72,0) {$X_i$};
+  \node (yr) at (162,0) {$Y_i$};
+
+  \draw[->] (s.west) -| node[pos=.25,above=1pt] {Lookahead} (xl.north);
+  \draw[->] (s.east) -| node[pos=.25,above=1pt] {Current state} (yr.north);
+  \fill (72,38) circle (1.2pt);
+  \draw[->] (72,38) -- (xr.north);
+  \draw[->] (xl) -- (yl);
+  \draw[->,dash pattern=on 3pt off 2pt] (yl) -- node[above] {Unit-delay feedback} (xr);
+  \draw[->] (xr) -- (yr);
+
+  \foreach \leftx/\rightx/\time in {-173/-61/{i-1},61/173/i}{
+    \draw[thin] (\leftx,-11) -- (\leftx,-15) -- node[below=1pt] {Use $\time$} (\rightx,-15) -- (\rightx,-11);
+  }
+\end{tikzpicture}%
+\caption{With one-step lookahead, $S_i$ can influence $Y_{i-1}$ through $X_{i-1}$ even without feedback. The dashed arrow represents unit-delay feedback, which allows the encoder to use $Y_{i-1}$ when choosing $X_i$.}
+\label{fig:feedback-timing}
+\end{figure}
+
+\section{Converse with Feedback}\label{sec:fb}
+The proof of Lemma~\ref{lem:nf} relies on the fact that, given \((M,W_i)\), the same function of \((S_i,S_{i+1})\) determines \(X_i\) for every possible value of \(Y_{i-1}\). As Figure~\ref{fig:feedback-timing} illustrates, unit-delay feedback allows the encoder to adapt this function to \(Y_{i-1}\), which may itself reveal information about \(S_i\).
+
+% With immediate feedback, the encoder can adapt this function to \(Y_{i-1}\), the only past output that can carry information about \(S_i\).
+
+\noindent
+To lower-bound \(H(Y^n\given M)\), we therefore track what the past outputs reveal about the current state given the message. Fix an arbitrary feedback code of blocklength \(n\). For \(1\le i\le n+1\), define
+\[
+P_i:=\Pr(S_i=1\given M,Y^{i-1}).
+\]
+
+% Consider any length-\(n\) feedback code, and define the state posterior given
+% the message and past outputs by
+% \[
+%  P_i := \Pr(S_i = 1 \given M, Y^{i-1}) \qquad (1 \le i \le n+1) .
+% \]
+
+% For a fixed
+% history, \(p = P_i\) is the probability of a one when the selector chooses the
+% current state.
+% Since \(S_1\) is independent of \(M\) and \(S_{n+1}\) is independent of
+% \((M, Y^n)\), we have \(P_1 = P_{n+1} = 1/2\) deterministically. 
+\noindent 
+By the channel law, for \(1\le i\le n\),
+\[
+\begin{aligned}
+\Pr(Y_i=1\given M,Y^{i-1})
+&=\frac{P_i}{2}+\frac12\Pr(X_i=1\given M,Y^{i-1}).
+\end{aligned}
+\]
+With causal state information, \(P_i=1/2\) for every \(i\). With one-step lookahead, however, \(P_i\) can depend on the past outputs. In either case, the initial and terminal posteriors satisfy
+\[
+P_1=P_{n+1}=\frac12,
+\]
+since \(S_1\) is independent of \(M\) and the auxiliary state \(S_{n+1}\) is independent of \((M,Y^n)\).
+
+
+\subsection{Choice of the potential function}
+Let $g=[1+h(1/8)]/2$. Since the coding scheme in Section~\ref{sec:ach} attains the rate $1-g$, it suffices by~\eqref{eq:fano} to show that every feedback code satisfies
+$$
+H(Y^n\given M)\ge ng.
+$$
+\noindent
+To motivate the choice of the potential function, fix the message and consider the first pair of the scheme in Section~\ref{sec:ach} with $u=0$. As in the two-use example of Section~\ref{sec:nf}, the encoder sends $X_1=S_2$. Thus, the channel from $S_2$ to $Y_1$ is a BSC with crossover probability $1/4$. Consequently, $Y_1$ is fair and
+$$
+P_2=
+\begin{cases}
+1/4, & Y_1=0,\\
+3/4, & Y_1=1.
+\end{cases}
+$$
+In the no-feedback example, the second input was fixed at zero. With feedback, the encoder sends $X_2=Y_1$, the more likely value of $S_2$ given the first output. Hence,
+\begin{align*}
+\Pr(Y_2\ne Y_1\given Y_1)
+&=\frac12\Pr(S_2\ne Y_1\given Y_1)=\frac18.
+\end{align*}
+Neither input depends on $S_3$, so $P_3=1/2$. The conditional output entropies on the two uses are therefore $1$ and $h(1/8)$, respectively, with mean $g$.
+
+\noindent 
+The excess entropy above $g$ on the first use exactly offsets the deficit on the second. Moreover, the posterior returns to its initial value after the two uses. These observations suggest introducing a correction of the form $V(P_{i+1})-V(P_i)$. Since $P_1=P_{n+1}$, these corrections sum to zero for every feedback code. For the pairwise scheme, the two corrected entropies still sum to $2g$. Thus, if each is to be at least $g$, both must equal $g$. We therefore seek a potential function $V$, symmetric about $1/2$, such that the corrected entropy equals $g$ on both uses of the pair. By symmetry, $V(1/4)=V(3/4)$, so we require
+\begin{align*}
+1+V(1/4)-V(1/2)&=g,\\
+h(1/8)+V(1/2)-V(1/4)&=g.
+\end{align*}
+
+\noindent 
+Since only differences of $V$ matter, we may normalize $V(1/2)=g$. Both equations then yield $V(1/4)=h(1/8)$. We will establish the one-step entropy bound for all posterior probabilities $p\in[0,1]$. To determine $V(0)$, consider the endpoint $p=0$. The constant input $X_i=0$ then produces a deterministic output and leaves the next-state posterior equal to $1/2$. Requiring equality at this endpoint gives $V(1/2)-V(0)=g$, and hence $V(0)=0$.
+% At the endpoint $p=0$, the constant input $X_i=0$ produces a deterministic output and leaves the next-state posterior
+% equal to $1/2$. Requiring equality in this case as well gives $V(0)=0$.
+
+\medskip
+Having specified the values of $V$ at $0$, $1/4$, and $1/2$, we now define $V:[0,1]\to[0,g]$ on $[0,1/2]$ by linear interpolation between the points $(0,0),  (1/4,h(1/8)), \text{ and } (1/2,g),$ then extend it to $[0,1]$ by symmetry about $1/2$. As we show below, it suffices to verify the one-step entropy bound at these three values of \(p\). To establish concavity, observe that $2^8<7^3<2^9$ implies
+$$
+\frac38<h(1/8)=3-\frac78\log_2 7<\frac23.
+$$
+Since $g=[1+h(1/8)]/2$, we have $h(1/8)<g<2h(1/8)$. The slopes of $V$ on $[0,1/4]$ and $[1/4,1/2]$ therefore satisfy
+$$
+4h(1/8)>4[g-h(1/8)]>0.
+$$
+By symmetry, the slopes are nonincreasing throughout $[0,1]$. Hence $V$ is concave and attains its maximum $g$ at $p=1/2$.
+
+\subsection{One-step entropy bound}
+The following lemma establishes that the corrected conditional
+output entropy is at least $g$ for every feedback code.
+
+
+
+% We have thus specified $V$ at $0$, $1/4$, and $1/2$. Now, we complete its definition by linear interpolation on $[0,1/4]$ and $[1/4,1/2]$, and set $V(p)=V(1-p)$ for $1/2\le p\le1$. This piecewise-linear structure will allow
+% us to reduce the verification of the one-step entropy bound to the three points above.
+
+% \noindent
+% To establish concavity, observe that $2^8<7^3<2^9$ implies
+% $$
+% \frac38<h(1/8)=3-\frac78\log_2 7<\frac23.
+% $$
+% Since $g=[1+h(1/8)]/2$, we have $h(1/8)<g<2h(1/8)$. The slopes of $V$ on $[0,1/4]$ and $[1/4,1/2]$ therefore satisfy
+% $$
+% 4h(1/8)>4[g-h(1/8)]>0.
+% $$
+% By symmetry, the slopes are nonincreasing throughout $[0,1]$. Hence $V$ is concave and attains its maximum $g$ at $p=1/2$.
+
+
+% Define $V:[0,1]\to[0,g]$ by linear interpolation between the points
+% $$
+% (0,0),\qquad (1/4,h(1/8)),\qquad (1/2,g)
+% $$
+% on $[0,1/2]$ and extend it to $[0,1]$ by symmetry about $1/2$.
+% Since $1/3<h(1/8)<2/3$, we have
+% $$
+% h(1/8)<g<2h(1/8).
+% $$
+% Thus, the slope of $V$ is positive on both segments of
+% $[0,1/2]$ and decreases at $1/4$. By symmetry, $V$ is
+% concave with maximum $g$ at $p=1/2$.
+
+
+% Fix the message and consider the first pair of the scheme in
+% Section~\ref{sec:ach} with \(u = 0\). The first output is fair, and observing
+% it gives probability \(1/4\) to \(S_2 \ne Y_1\). Thus \(P_2\) is \(1/4\) or
+% \(3/4\). On the second use, \(X_2 = Y_1\), so \(Y_2 \ne Y_1\) with conditional
+% probability \(1/8\) and the conditional entropy is \(h(1/8)\). Neither input
+% uses \(S_3\), so \(P_3 = P_1 = 1/2\). Let \(g = [1 + h(1/8)]/2\), the mean
+% of the two conditional entropies. For this pair, we choose \(V\) so that \(H(Y_i)+\E V(P_{i+1})-V(P_i)=g\) at both uses, with entropy and expectation evaluated given the message and past outputs. The choices \(V(1/2) = g\) and \(V(1/4) = V(3/4) = h(1/8)\) give
+% \[
+%  \underbrace{1 + h(1/8) - g}_{\text{first use}}
+%  = \underbrace{h(1/8) + g - h(1/8)}_{\text{second use}}
+%  = g .
+% \]
+% Setting \(V(0) = 0\) for a known state, define \(V : [0,1] \to [0,g]\) on
+% \([0,1/2]\) by linear interpolation between
+% \[
+%  (0,0), \qquad (1/4,h(1/8)), \qquad (1/2,g),
+% \]
+% and extend \(V\) to \([0,1]\) by symmetry about \(1/2\).
+% Since \(h(1/8)\approx 0.5436\) lies in \((1/3,2/3)\), we have
+% \(h(1/8) < g < 2h(1/8)\). Thus the slopes decrease across \(1/4\), and
+% \(V\) is concave with maximum \(g\).
+
+\begin{lemma}[One-step entropy bound with feedback]\label{lem:fb}
+Fix an arbitrary feedback code and a time \(1\le i\le n\). Condition on any realization \((M,Y^{i-1})=(m,y^{i-1})\) of positive probability, and let \(p\) denote the resulting value of \(P_i\). Under this conditional law,
+% \[
+% H(Y_i)+\mathbb E V(P_{i+1})\ge g+V(p).
+% \]
+
+
+% Fix \(i \in \{1,\ldots,n\}\) and any realization \((M, Y^{i-1}) = (m, y^{i-1})\)
+% of positive probability. Under this conditional law, write \(p = P_i\). Every
+% feedback encoder satisfies
+\begin{equation}
+ H(Y_i) + \E V(P_{i+1}) \ \ge\ g + V(p) .
+ \label{eq:fb}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 3pt}
+\setlength{\belowdisplayshortskip}{4pt plus 2pt minus 2pt}
+The proof uses concavity in two steps. For fixed \(p\), we first reduce the problem to four input rules. For each of these rules, we then show that it suffices to verify~\eqref{eq:fb} at three values of \(p\).
+
+% Work under the conditional law in the lemma, so \(p = \Pr(S_i = 1)\) and
+% \(P_{i+1} = \Pr(S_{i+1} = 1 \given Y_i)\), with zero-probability outputs
+% contributing zero to \(\E V(P_{i+1})\). 
+\noindent
+\emph{The induced channel:} Writing \(T=S_{i+1}\), under the conditional law of the lemma, we have
+\[
+p=\Pr(S_i=1),\text{ } P_{i+1}=\Pr(T=1\given Y_i).
+\]
+Thus, the joint distribution of $(T,Y_i)$ determines both terms on the left-hand side of~\eqref{eq:fb}.
+% Thus, the joint distribution of \((T,Y_i)\) determines both terms on the left-hand side of the one-step entropy inequality.
+
+% Because \(Y^{i-1}\) depends only on
+% \((M, \Omega, S^i, D^{i-1})\), the next state \(T := S_{i+1}\) remains fair
+% and independent of \(S_i\), while the fresh selector \(D_i\) is independent of
+% \((S_i, X_i, T)\). 
+\noindent
+Since \(Y^{i-1}\) is a function of \((M,S^i,D^{i-1})\), the next state \(T\) remains fair and independent of \(S_i\) under this conditioning. Moreover, the selector \(D_i\) remains fair and independent of \((S_i,X_i,T)\). Since \(T\) is fair, the joint distribution of \((T,Y_i)\) is completely specified by the binary channel from \(T\) to \(Y_i\).
+
+% For \(t\in\{0,1\}\), we now define
+% \[
+% q_t:=\Pr(Y_i=1\mid T=t).
+% \]
+% By the channel law,
+% \[
+% \begin{aligned}
+% q_t
+% &=\frac12\Pr(S_i=1\given T=t)+\frac12\Pr(X_i=1\given T=t)=\frac p2+\frac12\Pr(X_i=1\given T=t).
+% \end{aligned}
+% \]
+\noindent
+For $t\in\{0,1\}$, the corresponding transition probabilities satisfy
+\begin{align*}
+q_t&:=\Pr(Y_i=1\given T=t)=\frac12\Pr(S_i=1\given T=t)
++\frac12\Pr(X_i=1\given T=t)=\frac p2+\frac12\Pr(X_i=1\given T=t),
+\end{align*}
+where the last equality follows from the independence
+of $S_i$ and $T$.
+
+\noindent
+Since $\Pr(X_i=1\given T=t)\in[0,1]$, we have $p/2\le q_t\le(1+p)/2$ for both values of $t$. Consequently, for fixed $p$, every feedback encoder induces
+a point
+$$
+(q_0,q_1)\in\left[\frac p2,\frac{1+p}{2}\right]^2.
+$$
+
+
+% Since \(\Pr(X_i=1\given T=t)\in[0,1]\), both transition probabilities satisfy
+% \[
+% \frac p2\le q_t\le\frac{1+p}{2}.
+% \]
+% Consequently, for fixed \(p\), every feedback encoder induces a point
+% \[
+% (q_0,q_1)\in
+% \left[\frac p2,\frac{1+p}{2}\right]^2.
+% \]
+
+% For each \(t \in \{0,1\}\), the output probability given
+% \(T = t\) therefore satisfies
+% \[
+%  q_t := \Pr(Y_i = 1 \given T = t)
+%    = \tfrac12\Pr(S_i = 1 \given T = t) + \tfrac12\Pr(X_i = 1 \given T = t)
+%    = \tfrac12 p + \tfrac12\Pr(X_i = 1 \given T = t) .
+% \]
+% Since \(T\) is fair, \((q_0, q_1)\) determines the joint law of \((T, Y_i)\)
+% and lies in the square \([p/2, (1+p)/2]^2\).
+\noindent
+\emph{Concavity in the induced channel:} For a fair bit \(T\) and a binary channel from \(T\) to \(Y_i\) specified by \(\mathbf q=(q_0,q_1)\in[0,1]^2\), define
+\[
+F(\mathbf q):=H(Y_i)+\mathbb E V\bigl(\Pr(T=1\given Y_i)\bigr).
+\]
+We claim that \(F\) is concave on \([0,1]^2\).
+
+% Viewed as a function of \((q_0, q_1)\), the left-hand side of~\eqref{eq:fb} is
+% concave on \([0,1]^2\).
+\noindent
+Let \(J\) be a binary random variable independent of \(T\). Conditional on \(J=j\), generate \(Y_i\) from \(T\) according to the channel \(\mathbf q^{(j)}\). Averaging over \(J\) yields the mixture channel
+\[
+\overline{\mathbf q}
+=\sum_{j=0}^1\Pr(J=j)\mathbf q^{(j)}.
+\]
+
+% Indeed, let \(J\), independent of \(T\), select one of
+% two pairs in \([0,1]^2\) and draw \(Y_i\) from \(T\) using that pair. Averaging over \(J\) gives the convex combination of the two channels from \(T\) to \(Y_i\). 
+\noindent 
+Conditioning on \(J\) cannot increase the output entropy, so \(H(Y_i)\ge H(Y_i\given J)\). For the potential term, the law of iterated expectations gives
+\[
+\Pr(T=1\given Y_i)
+=\mathbb E[\Pr(T=1\given Y_i,J)\given Y_i].
+\]
+Since \(V\) is concave, conditional Jensen's inequality yields
+\[
+\mathbb E V\bigl(\Pr(T=1\given Y_i)\bigr)
+\ge
+\mathbb E V\bigl(\Pr(T=1\given Y_i,J)\bigr).
+\]
+% Conditioning gives \(H(Y_i) \ge H(Y_i \given J)\),
+% while concavity of \(V\) and Jensen's inequality yield
+% \[
+%  \E\bigl[V(\Pr(T = 1 \given Y_i))\bigr]
+%  = \E\Bigl[V\bigl(\E[\Pr(T = 1 \given Y_i, J) \given Y_i]\bigr)\Bigr]
+%  \ge \E\bigl[V(\Pr(T = 1 \given Y_i, J))\bigr] .
+% \]
+\noindent 
+Adding these inequalities and using the independence of \(T\) and \(J\), we obtain
+\[
+F(\overline{\mathbf q})
+\ge
+\sum_{j=0}^1\Pr(J=j)F(\mathbf q^{(j)}),
+\]
+which establishes concavity.
+
+% Adding the two inequalities proves concavity.
+\noindent
+\emph{Reduction to four input rules:} For fixed \(p\), the right-hand side of the one-step entropy inequality is constant. Since \(F\) is concave, its minimum over \([p/2,(1+p)/2]^2\) is attained at a corner. At each corner, \(\Pr(X_i=1\given T=t)\) is either zero or one for each \(t\in\{0,1\}\). Thus, \(X_i\) is a deterministic function of \(T\), and the four corners correspond to the input rules
+\[
+\begin{array}{cccc}
+X_i=0,&X_i=1,&X_i=T,&X_i=1-T.
+\end{array}
+\]
+At $i=n$, the encoder cannot observe $T=S_{n+1}$, so only channels with $q_0=q_1$ can arise. A lower bound over the entire square therefore covers this case as well. Moreover, complementing \(S_i,T,X_i,\) and \(Y_i\) preserves the channel law and replaces \(p\) and \(P_{i+1}\) by \(1-p\) and \(1-P_{i+1}\), respectively. Since binary entropy and \(V\) are symmetric about \(1/2\), both sides of the inequality remain unchanged. It therefore suffices to consider \(0\le p\le1/2\).
+
+
+% Every point of
+% \([p/2, (1+p)/2]^2\) is a convex combination of its four corners, which
+% correspond to the four rules \(X_i=0\), \(X_i=1\), \(X_i=T\), and \(X_i=1-T\).
+% Checking~\eqref{eq:fb} for these rules suffices.
+
+
+
+% Moreover, complementing
+% \((S_i, T, X_i, Y_i)\) replaces \(p\) by \(1-p\) and \(P_{i+1}\) by
+% \(1 - P_{i+1}\) while preserving both sides of~\eqref{eq:fb}, so we may assume
+% \(0 \le p \le 1/2\).
+
+\noindent
+\emph{Reduction to three posterior values:}
+Fix one of the four input rules and write $X_i=x(T)$. For each $t\in\{0,1\}$, we have
+$$
+q_t(p)=\frac{p+x(t)}{2}.
+$$
+Thus, $\mathbf q(p)=(q_0(p),q_1(p))$ is affine in $p$. Since $F$ is concave, so is $F(\mathbf q(p))$. Moreover, $V$ is affine on each of the intervals
+$[0,1/4]$ and $[1/4,1/2]$. Consequently, $F(\mathbf q(p))-g-V(p)
+$ is concave on each interval. It therefore suffices to verify~\eqref{eq:fb} at $p=0,1/4,1/2$.
+
+% $$
+% F(\mathbf q(p))-g-V(p)
+% $$
+
+\noindent
+\emph{Constant inputs:}
+For $X_i=0$ or $X_i=1$, the output $Y_i$ is independent of $T$. Hence $P_{i+1}=1/2$ and $\E V(P_{i+1})=V(1/2)=g$, so~\eqref{eq:fb} reduces to
+$$
+H(Y_i)\ge V(p).
+$$
+The two input rules yield output entropies $h(p/2)$ and $h((1-p)/2)$, respectively. Since $p/2\le(1-p)/2\le1/2$, it suffices to show that
+$$
+h(p/2)\ge V(p).
+$$
+At $p=0$ and $p=1/4$, equality holds by construction. At $p=1/2$, expanding the binary entropies gives
+\[
+ h(1/4)-g=\frac{1}{16}\log_2\!\left(\frac{7^7}{3^{12}}\right)>0.
+\]
+This establishes~\eqref{eq:fb} for both constant inputs.
+
+\noindent
+\emph{Copying or complementing the next state:}
+The remaining two rules, $X_i=T$ and $X_i=1-T$, exchange the transition probabilities $q_0$ and $q_1$. Since $T$ is fair, this exchange preserves the distribution of $Y_i$ and replaces $P_{i+1}$ by $1-P_{i+1}$. By symmetry of $V$, both rules therefore yield the same value of $F$. For $X_i=T$, define
+$$
+K(p):=F\left(\frac p2,\frac{1+p}{2}\right).
+$$
+By the preceding argument, $K$ is concave in $p$.
+It remains to verify that
+$$
+K(p)\ge g+V(p)
+$$
+at $p=0,1/4,1/2$.
+Figure~\ref{fig:feedback-potential} illustrates the
+comparisons for the constant and nonconstant input rules.
+
+% For the constant rules, \(Y_i\) is independent of \(T\), so \(P_{i+1} = 1/2\)
+% and \(\E V(P_{i+1}) = V(1/2) = g\). For \(0 \le p \le 1/2\), the smaller
+% output entropy of the two rules is \(h(p/2)\), which takes the values
+% \(0, h(1/8), h(1/4)\) at \(p = 0, 1/4, 1/2\), respectively. Since
+% \(h(1/4)>g\) by~\eqref{eq:gain}, concavity
+% gives \(h(p/2) \ge V(p)\) on both segments of \([0,1/2]\), proving~\eqref{eq:fb}
+% for both constant rules.
+
+% For the remaining two rules, let \(K(p)\) denote the left-hand side
+% of~\eqref{eq:fb} when \(X_i = T\).
+% Complementing \(T\) gives the same value for \(X_i = 1-T\), since
+% \(V(P_{i+1}) = V(1 - P_{i+1})\). Because \((q_0, q_1) = (p/2, (1+p)/2)\) is
+% affine in \(p\), the concavity proved above makes \(K\) concave on
+% \([0,1/2]\). Since \(V\) is affine between breakpoints
+% (Figure~\ref{fig:feedback-potential}), it suffices to verify
+% \(K(p) \ge g + V(p)\) at \(p = 0, 1/4, 1/2\).
+
+
+At $p=1/2$, the rule $X_i=T$ corresponds to the first use
+of the pairwise scheme in Section~\ref{sec:ach} with $u=0$.
+Hence, $Y_i$ is fair and $P_{i+1}$ equals $1/4$ or $3/4$,
+giving
+$$
+K(1/2)=1+h(1/8)=2g=g+V(1/2).
+$$
+By concavity of $K$,
+$$
+K(1/4)\ge\frac{K(0)+K(1/2)}{2}
+=\frac{K(0)}{2}+g.
+$$
+Since $V(1/4)=h(1/8)$, it therefore suffices to show that
+$$
+K(0)\ge 2h(1/8).
+$$
+This bound also establishes the desired inequality at $p=0$,
+since $2h(1/8)>g=g+V(0)$. At $p=0$, we have $S_i=0$ almost surely, so the channel law reduces to $Y_i=D_iT$. The event $Y_i=1$ has probability
+$1/4$ and reveals $T=1$. Given $Y_i=0$, the three remaining
+pairs $(D_i,T)$ are equally likely, and exactly one has $T=1$.
+Thus, the corresponding posterior is $1/3$.
+
+\noindent
+Since $V(1)=0$ and $V$ is increasing on $[0,1/2]$, we obtain
+\begin{align*}
+K(0)
+&=h(1/4)+\frac34 V(1/3)\ge h(1/4)+\frac34 V(1/4)>g+\frac34 h(1/8)>2h(1/8),
+\end{align*}
+where the first strict inequality follows from \(h(1/4)>g\), as shown above, and the last from \(g=[1+h(1/8)]/2\) and \(h(1/8)<2/3\).
+This completes the proof of~\eqref{eq:fb}.
+% At \(p = 1/2\), the output is fair and \(P_{i+1}\) equals \(1/4\) or \(3/4\),
+% giving \(K(1/2) = 1 + h(1/8) = 2g = g + V(1/2)\). At \(p = 0\), the output is one
+% with probability \(1/4\); observing \(Y_i = 1\) reveals \(T = 1\) (so
+% \(V(P_{i+1}) = V(1) = 0\)), while observing \(Y_i = 0\) gives posterior
+% \(P_{i+1} = 1/3\). Since \(V\) is increasing on \([0,1/2]\), we have
+% \(V(1/3) \ge V(1/4) = h(1/8)\), and hence
+% \[
+%  K(0) = h(1/4) + \tfrac34 V(1/3)
+%  \ \ge\ h(1/4) + \tfrac34 h(1/8) \ \ge\ \max\{g, 2h(1/8)\},
+% \]
+% where the last inequality uses \(h(1/4)>g>\tfrac54 h(1/8)\), since
+% \(h(1/8)<2/3\). This gives \(K(0) \ge g + V(0)\). Concavity then gives
+% \(K(1/4) \ge [K(0) + K(1/2)]/2 \ge h(1/8) + g = g + V(1/4)\).
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[
+    x=1pt,y=1pt,yscale=0.9,font=\small,>=stealth,
+    every node/.style={inner sep=1.7pt},
+    potential curve/.style={line width=.95pt},
+    constant curve/.style={line width=.65pt,dash pattern=on 3pt off 2pt},
+    copy curve/.style={line width=1pt,dash pattern=on .1pt off 2.35pt,line cap=round},
+    declare function={
+      binaryentropy(\x)=-\x*ln(max(\x,0.00001))/ln(2)
+        -(1-\x)*ln(max(1-\x,0.00001))/ln(2);
+      pairb=binaryentropy(0.125);
+      pairg=(1+pairb)/2;
+      potential(\x)=min(4*pairb*min(\x,1-\x),
+        pairb+4*(pairg-pairb)*(min(\x,1-\x)-0.25));
+      outone(\x)=(1+2*\x)/4;
+      copycost(\x)=binaryentropy(outone(\x))
+        +outone(\x)*potential((1+\x)/(1+2*\x))
+        +(1-outone(\x))*potential((1-\x)/(3-2*\x))-pairg;
+    }]
+  \pgfmathsetmacro{\heightb}{pairb}
+  \pgfmathsetmacro{\heightg}{pairg}
+
+  \begin{scope}[shift={(34,0)},x=284pt,y=128pt]
+    \draw[thin] (0,.89) -- (0,0) -- (1.04,0) node[right] {$p$};
+    \node[above] at (0,.89) {bits};
+    \foreach \x/\tick in {0/0,.25/{1/4},.5/{1/2},.75/{3/4},1/1}
+      \draw[thin] (\x,0) -- ++(0,-2pt) node[below] {$\tick$};
+    \foreach \y/\tick in {\heightb/{h(1/8)},\heightg/g}
+      \draw[thin] (0,\y) -- ++(-2pt,0) node[left] {$\tick$};
+    \draw[thin,black!35] (0,\heightb) -- (.25,\heightb);
+    \draw[thin,black!35] (0,\heightg) -- (.5,\heightg);
+    \draw[constant curve] plot[domain=0:1,samples=129]
+      (\x,{binaryentropy(min(\x,1-\x)/2)});
+    \draw[copy curve] plot[domain=0:1,samples=129] (\x,{copycost(\x)});
+    \draw[potential curve]
+      (0,0) -- (.25,\heightb) -- (.5,\heightg) -- (.75,\heightb) -- (1,0);
+    \foreach \x/\y in {.25/\heightb,.5/\heightg,.75/\heightb}
+      \fill (\x,\y) circle[radius=1.65pt];
+  \end{scope}
+  \draw[potential curve] (355,89) -- (373,89) node[right] {$V(p)$};
+  \draw[constant curve] (355,66) -- (373,66) node[right] {$h(\min\{p,1-p\}/2)$};
+  \draw[copy curve] (355,43) -- (373,43) node[right] {$K(p)-g$};
+
+  % The three posterior values lie directly below their abscissae in the plot.
+  \begin{scope}[every node/.style={inner sep=1pt},
+    posterior/.style={circle,draw,minimum size=23pt,inner sep=0pt}]
+    \node[posterior] (left) at (105,-54) {$1/4$};
+    \node[posterior] (middle) at (176,-54) {$1/2$};
+    \node[posterior] (right) at (247,-54) {$3/4$};
+
+    \draw[copy curve,->] (middle) to[bend right=36] (left);
+    \draw[copy curve,->] (middle) to[bend left=36] (right);
+    \draw[constant curve,->] (left) to[bend right=36] (middle);
+    \draw[constant curve,->] (right) to[bend left=36] (middle);
+    \node at (140.5,-29) {$Y_1=0$};
+    \node at (211.5,-29) {$Y_1=1$};
+    \node at (140.5,-79) {$X_2=0$};
+    \node at (211.5,-79) {$X_2=1$};
+  \end{scope}
+  \draw[copy curve,->] (355,-37) -- (373,-37) node[right] {$X_1=S_2$};
+  \draw[constant curve,->] (355,-71) -- (373,-71) node[right] {$X_2=Y_1$};
+\end{tikzpicture}%
+\caption{The one-step entropy bound~\eqref{eq:fb} requires both the dashed and dotted curves to lie on or above $V(p)$ (solid). For the pairwise scheme with $u=0$, the input $X_1=S_2$ (dotted) attains equality at $p=1/2$. The first output determines the constant input $X_2=Y_1$ (dashed), which attains equality at the resulting posterior $p=1/4$ or $3/4$. The posterior then returns to $1/2$.}
+\label{fig:feedback-potential}
+\end{figure}
+
+\noindent
+Averaging~\eqref{eq:fb} over $(M,Y^{i-1})$ yields
+$$
+H(Y_i\given M,Y^{i-1})
+\ge g+\E V(P_i)-\E V(P_{i+1}).
+$$
+Since $P_1=P_{n+1}=1/2$, the potential terms cancel when we sum over $i$. The chain rule gives
+\begin{align*}
+H(Y^n\given M)
+&\ge ng+\E V(P_1)-\E V(P_{n+1})\\
+&=ng.
+\end{align*}
+By~\eqref{eq:fano}, $C_1^{\fb}\le 1-g$.
+Together with the achievable rate in Section~\ref{sec:ach},
+this establishes
+$$
+C_1^{\fb}=1-g=\frac{1-h(1/8)}{2}
+$$
+and completes the proof of Theorem~\ref{thm:capacity}. At $p=1/2$, the vertical gap between the dashed curve and $V(p)$ in Figure~\ref{fig:feedback-potential} is $h(1/4)-g$, precisely the feedback gain in~\eqref{eq:gain}.
+
+
+% Taking expectations in~\eqref{eq:fb} over \((M, Y^{i-1})\) yields
+% \(H(Y_i \given M, Y^{i-1}) + \E V(P_{i+1}) \ge g + \E V(P_i)\) for each
+% \(1 \le i \le n\). Summing over \(i\) by the chain rule and using
+% \(P_1 = P_{n+1} = 1/2\) gives
+% \[
+%  H(Y^n \given M)
+%  \ \ge\ ng + \sum_{i=1}^n \bigl(\E V(P_i) - \E V(P_{i+1})\bigr)
+%  = ng + \E V(P_1) - \E V(P_{n+1}) = ng .
+% \]
+% By~\eqref{eq:fano}, \(C_1^{\fb} \le 1 - g = [1 - h(1/8)]/2\), matching the rate
+% attained by pairs.
+
+\section*{Development of the proofs and use of AI}
+
+Our starting point was a question left open by Shemuel et~al.~\cite{ssp}. Could the rate they achieved with one-step lookahead and feedback also be attained with one-step lookahead alone? We explored this question through a series of discussions amongst ourselves and interactions with GPT~6 and 6.2~Astra, which contributed to the development of the initial arguments for both converses.
+
+We first established the optimality of the feedback scheme using a finite-horizon recursion for the conditional output entropy. A separate computer-assisted argument involving four consecutive channel uses gave an upper bound on the no-feedback capacity strictly below the rate achieved by Shemuel et~al.~\cite{ssp}. At this point, we had answered the question we had set out to investigate. We knew that one-step lookahead alone could not achieve the feedback rate. But could it offer \emph{any} improvement over simply ignoring the states?
+
+The answer turned out to be no. We eventually obtained an analytical proof that ignoring the states is optimal. As we worked towards simpler proofs, we began to recognize a common structure in the two arguments. In both cases, the conditional output entropy on an individual channel use could fall below the desired bound. We could, however, account for a shortfall on one use through an excess on others. This observation led to the telescoping corrections in Sections~\ref{sec:nf} and~\ref{sec:fb}. For the feedback converse, the requirement that the entropy bound be tight on both uses of the pairwise scheme guided our choice of the potential function.
+
+% For the feedback converse, the two-use scheme itself suggested how to construct the potential function. The two conditional output entropies already sum to~$2g$, and the posterior returns to its initial value after the pair. The corrections therefore cancel, forcing the bound to hold with equality on both uses.
+
+% \Needspace{4\baselineskip}
+A subsequent AI-assisted review of the no-feedback converse led us to revisit a question from our earlier project notes. How much of the output history could we reveal to the encoder without affecting the proof? It turned out that the encoder could observe all but the most recent output. This observation led to the delayed-feedback result in Corollary~\ref{cor:delay}.
+
+\noindent
+Throughout this experience, something that we found particularly rewarding was how much remained to be discovered even after we had answered our original question. Therefore, we kept revisiting the arguments, checking individual steps, and sought simpler proofs and explanations throughout. We developed the examples and illustrations to convey the intuition behind the proofs. We used Codex to help check intermediate arguments, calculations, and proofs, and made extensive use of Gemini 4 Carbon in refining the exposition. The authors take responsibility for the mathematical results and the final manuscript.
+
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+\bibitem{shannon} C.~E.~Shannon.
+\href{https://doi.org/10.1147/rd.24.0289}{Channels with side information at the transmitter}.
+\emph{IBM J.\ Res.\ Dev.} 2 (1958), 289--293.
+\bibitem{gp} S.~I.~Gel'fand and M.~S.~Pinsker. Coding for channel with random parameters.
+\emph{Problems of Control and Information Theory} 9 (1980), 19--31.
+\bibitem{mw} N.~Merhav and T.~Weissman.
+\href{https://doi.org/10.1109/TIT.2006.880040}{Coding for the feedback Gel'fand--Pinsker
+channel and the feedforward Wyner--Ziv source}. \emph{IEEE Trans.\ Inf.\ Theory}
+52 (2006), 4207--4211.
+\bibitem{weg} T.~Weissman and A.~El Gamal.
+\href{https://doi.org/10.1109/TIT.2006.885500}{Source coding with limited-look-ahead
+side information at the decoder}. \emph{IEEE Trans.\ Inf.\ Theory} 52 (2006), 5218--5239.
+\bibitem{ssp} E.~Shemuel, O.~Sabag, and H.~H.~Permuter.
+\href{https://doi.org/10.1109/TIT.2023.3336939}{Finite-state channels with feedback
+and state known at the encoder}. \emph{IEEE Trans.\ Inf.\ Theory} 70 (2024), 1610--1628.
+See \href{https://arxiv.org/pdf/2212.12886v1\#page=13}{the preprint, \S V-A,
+Theorem~6 and Remark~1}.
+\bibitem{paw} H.~H.~Permuter, H.~Asnani, and T.~Weissman.
+\href{https://doi.org/10.1109/TIT.2014.2343232}{Capacity of a POST channel with
+and without feedback}. \emph{IEEE Trans.\ Inf.\ Theory} 60 (2014), 6041--6057.
+\bibitem{tarjan} R.~E.~Tarjan.
+\href{https://doi.org/10.1137/0606031}{Amortized computational complexity}.
+\emph{SIAM J.\ Algebraic Discrete Methods} 6 (1985), 306--318.
+\bibitem{hspk} B.~Huleihel, O.~Sabag, H.~H.~Permuter, and V.~Kostina.
+\href{https://doi.org/10.1109/TIT.2023.3304408}{Capacity of finite-state channels with delayed feedback}.
+\emph{IEEE Trans.\ Inf.\ Theory} 70 (2024), 16--29.
+\end{thebibliography}
+
+\newpage
+\appendix
+\section{Appendix: Local entropy bound}\label{app:local}
+
+\begin{lemma}\label{lem:local}
+Let \(S,T,D,D'\) be independent fair bits. Fix a bit \(b\) and Boolean functions \(v(s)\) and \(f(s,x)\). Define
+\[
+ Z=\begin{cases}v(S),&D'=1,\\ b,&D'=0,\end{cases}
+ \qquad
+ Y=\begin{cases}f(S,T),&D=1,\\ S,&D=0.\end{cases}
+\]
+Let \(q=\mathbf 1\{v(0)\ne v(1)\}\) and let \(t\) be the fraction of rows \(f(s,\cdot)\) that are nonconstant. With \(a=h(1/4)\),
+\[
+ H(Y\given Z)\ge a+(1-a)(t-q).
+\]
+\end{lemma}
+
+\begin{proof}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 3pt}
+\setlength{\belowdisplayshortskip}{4pt plus 2pt minus 2pt}
+If \(q=0\), then \(v\) is constant, so \(Z\) depends only on \(D'\) and is independent of \((S,Y)\). If \(q=1\), there is a unique \(s^\ast\) such that \(v(s^\ast)\ne b\). Hence
+\[
+ \mathbf 1\{Z\ne b\}=D'\mathbf 1\{S=s^\ast\}.
+\]
+Relabel \(Z\) by the indicator on the left. If \(s^\ast=0\), also complement \(S\) and \(Y\), replacing \(f(s,x)\) by \(1-f(1-s,x)\). These relabelings preserve \(t\) and \(H(Y\given Z)\), so for \(q=1\) we may take \(Z=D'S\).
+
+For $s\in\{0,1\}$, let $u_s=\Pr(f(s,T)=1)$.
+Since $T$ is fair, $u_s=1/2$ if the row $f(s,\cdot)$
+is nonconstant and $u_s\in\{0,1\}$ otherwise.
+
+For comparison, fix a row \(s\) of \(f\) and use \(X=f(s,T)\) regardless of the actual state \(S\). Since \(S\) remains fair, the output equals one with probability
+\[
+ r_s:=\frac14+\frac{u_s}{2}.
+\]
+
+A constant row gives $h(r_s)=a$, while a nonconstant row
+gives $h(r_s)=1$. The average of the two output
+entropies is therefore
+\[
+B:=\frac{h(r_0)+h(r_1)}{2}=a+(1-a)t.
+\]
+It suffices to show that \(H(Y\given Z)\ge B-(1-a)q\).
+
+\emph{Case $q=0$.}
+Under the original rule \(X=f(S,T)\), we have
+$\Pr(Y=1)=(r_0+r_1)/2$. By concavity of $h$,
+\[
+H(Y\given Z)=h\left(\frac{r_0+r_1}{2}\right)\ge B.
+\]
+
+\emph{Case $q=1$.}
+Here \(Z=D'S\). Observing \(Z=1\) reveals \(S=1\). Given \(Z=0\), the three remaining pairs \((D',S)\) are equally likely, and only one has \(S=1\). Hence \(\Pr(S=1\given Z=0)=1/3\). Given \(S=s\), the bit \(Y\) is independent of \(Z\) and equals one with probability \((s+u_s)/2\). Thus
+\[
+ p_0:=\Pr(Y=1\given Z=0)=\frac{1+2u_0+u_1}{6},\qquad
+ p_1:=\Pr(Y=1\given Z=1)=\frac{1+u_1}{2}.
+\]
+Since \(\Pr(Z=1)=1/4\),
+\begin{equation}\label{eq:local-mixture}
+ H(Y\given Z)=\frac34 h(p_0)+\frac14 h(p_1).
+\end{equation}
+To recover the contribution $h(r_0)/2$ in $B$, write
+\[
+p_0=\frac23 r_0+\frac13\left(\frac{u_1}{2}\right).
+\]
+Since $(3/4)(2/3)=1/2$, applying concavity to $h(p_0)$
+in~\eqref{eq:local-mixture} gives
+\[
+H(Y\given Z)\ge \frac12 h(r_0)
++\frac14\left[
+h\left(\frac{u_1}{2}\right)
++h\left(\frac{1+u_1}{2}\right)
+\right].
+\]
+The bracketed sum equals $1$ if $u_1\in\{0,1\}$ and
+$2a$ if $u_1=1/2$. Comparing with $B$ gives
+\[
+B-H(Y\given Z)\le
+\begin{cases}
+a/2-1/4, & u_1\in\{0,1\},\\
+(1-a)/2, & u_1=1/2.
+\end{cases}
+\]
+Both expressions are at most \(1-a\) provided \(a\le5/6\). This follows from \(a=2-\tfrac34\log_2 3\) and \(3^9>2^{14}\). Hence \(H(Y\given Z)\ge B-(1-a)\), as required.
+\end{proof}
+
+% \section{Appendix: Proof of the local entropy bound}\label{app:local}
+
+% Fix $W_i=w$ as in the proof of Lemma~\ref{lem:nf}.
+% For $s\in\{0,1\}$, let $u_s=\Pr(f(s,T)=1)$.
+% If the encoder used the same row $f(s,\cdot)$ for both
+% values of $S$, the output would equal one with probability
+% $$
+% r_s:=\frac{1+2u_s}{4}.
+% $$
+
+% Let $a=h(1/4)$. A constant row gives $u_s\in\{0,1\}$ and
+% $h(r_s)=a$, whereas a nonconstant row gives $u_s=1/2$
+% and $h(r_s)=1$. Since a fraction $t$ of the rows are
+% nonconstant, their average output entropy is
+% $$
+% B:=\frac{h(r_0)+h(r_1)}{2}=a+(1-a)t.
+% $$
+% We show that $H(Y\given Z)\ge B-q/6$.
+% This implies~\eqref{eq:local} since $1-a>1/6$.
+% Indeed, $a=2-\tfrac34\log_2 3$ and $2^{14}<3^9<2^{15}$
+% give $3/4<a<5/6$.
+
+% \emph{Case $q=0$.}
+% Here $Z$ is independent of $Y$, and the channel law gives
+% $$
+% \Pr(Y=1)=\frac{1+u_0+u_1}{4}=\frac{r_0+r_1}{2}.
+% $$
+% By concavity of $h$,
+% $$
+% H(Y\given Z)=H(Y)
+% \ge\frac{h(r_0)+h(r_1)}{2}=B.
+% $$
+
+% \emph{Case $q=1$.}
+% By Section~\ref{sec:nf}, we may take $Z=D_{i-1}S$.
+% Thus $\Pr(Z=1)=1/4$. Observing $Z=1$ reveals $S=1$,
+% whereas $\Pr(S=1\given Z=0)=1/3$.
+% Given $S=s$, the output $Y$ is independent of $Z$ and
+% equals one with probability $(s+u_s)/2$.
+% Writing $p_z=\Pr(Y=1\given Z=z)$, we obtain
+% \begin{align*}
+% p_1&=\frac{1+u_1}{2},\\
+% p_0&=\frac{1+2u_0+u_1}{6}\\
+% &=\frac23 r_0+\frac13\left(\frac{u_1}{2}\right).
+% \end{align*}
+
+% The last expression for $p_0$ allows us to recover the
+% contribution of the first row to $B$. Indeed, by concavity
+% of $h$,
+% \begin{align*}
+% H(Y\given Z)
+% &=\frac34 h(p_0)+\frac14 h(p_1)\\
+% &\ge\frac12 h(r_0)+\frac14
+% \left[h\left(\frac{u_1}{2}\right)
+% +h\left(\frac{1+u_1}{2}\right)\right].
+% \end{align*}
+% The bracketed sum equals $1$ if $u_1\in\{0,1\}$ and $2a$
+% if $u_1=1/2$. Comparing with $B$ gives
+% $$
+% B-H(Y\given Z)\le
+% \begin{cases}
+% a/2-1/4,&u_1\in\{0,1\},\\
+% (1-a)/2,&u_1=1/2.
+% \end{cases}
+% $$
+% Both bounds are at most $1/6$ since $3/4<a<5/6$.
+% This proves~\eqref{eq:local}.
+
+% To prove~\eqref{eq:local}, fix \(W_i\) as in Section~\ref{sec:nf} and write
+% \(u_s=\Pr(f(s,T)=1)\). For \(s \in \{0,1\}\), we have \(u_s = 1/2\) when
+% \(f(s,\cdot)\) depends on \(T\) and \(u_s \in \{0,1\}\) otherwise, so \(2t\)
+% is the number of rows with \(u_s = 1/2\). We use \(h(1/4)\approx 0.8113 < 5/6\).
+
+% If \(q = 0\), then \(H(Y\given Z) = H(Y)\) and
+% \(\Pr(Y = 1) = (1 + u_0 + u_1)/4\). The \(2t\) rows that depend on \(T\) each
+% contribute \(1/2\) to \(u_0 + u_1\). Each remaining row contributes zero or
+% one, so \(t \le u_0 + u_1 \le 2 - t\). Symmetry and concavity of \(h\) give
+% \[
+%  H(Y) \ge h((1+t)/4) \ge (1-t)h(1/4) + t
+%  \ge h(1/4) + t/6 .
+% \]
+
+% If \(q = 1\), Section~\ref{sec:nf} reduces the observation to \(Z = D_{i-1} S\).
+% Thus \(\Pr(Z = 1) = 1/4\), \(\Pr(S = 1\given Z = 1) = 1\), and
+% \(\Pr(S = 1\given Z = 0) = 1/3\). Given \(S = s\), the output is one with
+% probability \((s + u_s)/2\), independently of \(Z\). Writing
+% \(p_z = \Pr(Y = 1\given Z = z)\), we obtain
+% \[
+%  p_1 = \frac{1 + u_1}{2}, \qquad p_0 = \frac{1 + 2u_0 + u_1}{6}, \qquad
+%  H(Y\given Z) = \tfrac14 h(p_1) + \tfrac34 h(p_0) .
+% \]
+% If \(u_1 = 1/2\), both probabilities lie in \([1/4, 3/4]\), so
+% \(H(Y\given Z) \ge h(1/4)\), which suffices since \(t \le 1\). For \(u_1 = 0\) or
+% \(1\), the formula gives the following lower bounds, taking the smaller value
+% over \(u_0 = 0, 1\) in the first column:
+% \[
+% \begin{array}{c|cc}
+%  & u_0\in\{0,1\}\ (t=0) & u_0=1/2\ (t=1/2) \\
+% \hline
+%  u_1=0 & \tfrac14+\tfrac34 h(1/6) & \tfrac14+\tfrac34 h(1/3) \\
+%  u_1=1 & \tfrac34 h(1/3) & \tfrac34
+% \end{array}
+% \]
+% The chords from \(0\) to \(1/4\) and from \(1/4\) to \(1/2\) give
+% \(h(1/6) \ge \tfrac23 h(1/4)\) and \(h(1/3) \ge [2h(1/4)+1]/3\),
+% respectively. Both entries for \(t = 0\) are therefore at least
+% \(1/4 + \tfrac12 h(1/4) \ge h(1/4) - 1/6\). The chord from \(0\) to \(1/2\)
+% gives \(h(1/3) \ge 2/3\), so both entries for \(t = 1/2\) are at least
+% \(3/4 \ge h(1/4) - 1/12\). This proves~\eqref{eq:local} for \(q = 1\).
+
+% \begin{thebibliography}{9}
+% \bibitem{shannon} C.~E.~Shannon.
+% \href{https://doi.org/10.1147/rd.24.0289}{Channels with side information at the transmitter}.
+% \emph{IBM J.\ Res.\ Dev.} 2 (1958), 289--293.
+% \bibitem{gp} S.~I.~Gel'fand and M.~S.~Pinsker. Coding for channel with random parameters.
+% \emph{Problems of Control and Information Theory} 9 (1980), 19--31.
+% \bibitem{mw} N.~Merhav and T.~Weissman.
+% \href{https://doi.org/10.1109/TIT.2006.880040}{Coding for the feedback Gel'fand--Pinsker
+% channel and the feedforward Wyner--Ziv source}. \emph{IEEE Trans.\ Inf.\ Theory}
+% 52 (2006), 4207--4211.
+% \bibitem{weg} T.~Weissman and A.~El Gamal.
+% \href{https://doi.org/10.1109/TIT.2006.885500}{Source coding with limited-look-ahead
+% side information at the decoder}. \emph{IEEE Trans.\ Inf.\ Theory} 52 (2006), 5218--5239.
+% \bibitem{paw} H.~H.~Permuter, H.~Asnani, and T.~Weissman.
+% \href{https://doi.org/10.1109/TIT.2014.2343232}{Capacity of a POST channel with
+% and without feedback}. \emph{IEEE Trans.\ Inf.\ Theory} 60 (2014), 6041--6057.
+% \bibitem{ssp} E.~Shemuel, O.~Sabag, and H.~H.~Permuter.
+% \href{https://doi.org/10.1109/TIT.2023.3336939}{Finite-state channels with feedback
+% and state known at the encoder}. \emph{IEEE Trans.\ Inf.\ Theory} 70 (2024), 1610--1628.
+% See \href{https://arxiv.org/pdf/2212.12886v1\#page=13}{the preprint, \S V-A,
+% Theorem~6 and Remark~1}.
+% \bibitem{hspk} B.~Huleihel, O.~Sabag, H.~H.~Permuter, and V.~Kostina.
+% \href{https://doi.org/10.1109/TIT.2023.3304408}{Capacity of finite-state channels with delayed feedback}.
+% \emph{IEEE Trans.\ Inf.\ Theory} 70 (2024), 16--29.
+% \end{thebibliography}
+\end{document}

@@ -1,5 +1,9 @@
 # Feedback-gain formalization
 
+For the [binary channel paper](../binary_one_step.pdf), see [Binary ZS channel capacities](#binary-zs-channel-capacities) below. The [undecidability paper](../feedback_gain_undecidability.pdf) culminates in [FeedbackGainTheorem.lean](FeedbackGainTheorem.lean).
+
+## Undecidability of feedback gain
+
 The proof starts with [Rote's strict-cutpoint Theorem 1(c)](https://doi.org/10.4230/LIPIcs.MFCS.2025.86)
 and uses it for the six-output channel construction. The source instances
 use the repaired binary PCP(5) compiler in [Vesa Halava's companion
@@ -102,14 +106,20 @@ export hashes, and axiom audit.
 
 ## Binary ZS channel capacities
 
-`ZSCapacities.lean` formalizes the exact capacities in *Feedback and one-step
-lookahead in a binary channel*. The state, input, and output are Boolean.
+[ZSCapacities.lean](ZSCapacities.lean) formalizes Theorem 1 of
+[*Feedback Can Increase Capacity of a DMC with One-Step State Lookahead at the Encoder*](../binary_one_step.pdf).
+The state, input, and output are Boolean.
 Each use returns either the input or the state, each with probability
 one half. The main results are:
 
 - `FeedbackGain.ZS.one_step_capacities` gives the two capacities in bits
-  per channel use, \(1-h(1/4)\) and \((1-h(1/8))/2\).
+  per channel use, $1-h(1/4)$ and $(1-h(1/8))/2$.
 - `FeedbackGain.ZS.one_step_feedback_gain` proves the strict comparison.
+
+The proofs use [one- and two-use codes](ZSAchievability.lean), the
+[no-feedback converse](ZSNonfeedback.lean), and the
+[feedback converse](ZSFeedbackConverse.lean). The delayed-feedback
+corollary is outside the scope of these Lean statements.
 
 Lean uses zero-based positions. Lean position `i` corresponds to
 `S_{i+1}`, `X_{i+1}`, and `Y_{i+1}` in the paper. For a block of
