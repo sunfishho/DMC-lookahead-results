@@ -1,6 +1,6 @@
 # The impact of feedback on capacity with finite state lookahead
 
-Can noiseless output feedback increase capacity when the encoder knows the next channel state one use in advance? The first paper gives an exact answer for a binary channel. The second asks whether the question can be decided algorithmically for an arbitrary state-dependent discrete memoryless channel (DMC).
+Can noiseless output feedback increase capacity when the encoder knows the next channel state one use in advance? We analyze a specific binary channel and compute that feedback does increase capacity with lookahead one. We also show that answering the question of whether or not feedback increases channel capacity with lookahead one for a state-dependent discrete memoryless channel is in general undecidable.
 
 ## Feedback Can Increase Capacity of a DMC with One-Step State Lookahead at the Encoder
 
