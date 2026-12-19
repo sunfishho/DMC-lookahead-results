@@ -18,13 +18,13 @@ For the i.i.d. ZS-channel of [Shemuel, Sabag, and Permuter](https://arxiv.org/pd
 
 Here $h$ denotes binary entropy in bits. The [Lean formalization](formalization/README.md#binary-zs-channel-capacities) covers both capacities and the strict gain in Theorem 1, as well as Corollary 1 for every positive integer delay. At delay two, the encoder can use all earlier outputs except the most recent one. Even this much feedback gives no gain.
 
-## On Decidability of Feedback Gains for Capacity with Finite Lookahead for State-Dependent Channels
+## On Undecidability of Feedback Gains for Capacity with Finite Lookahead for State-Dependent Channels
 
 Matthew Ho, Abhiram Gorle, Tsachy Weissman
 
 [Paper](feedback_gain_undecidability.pdf) · [LaTeX source](feedback_gain_undecidability.tex) · [Lean proof](formalization/FeedbackGainTheorem.lean) · [Verification record](formalization/comparator/verification.md#comparator-verification)
 
-We construct a family of state-dependent discrete memoryless channels. When the encoder has access to the past, current, and next channel states, we prove that the decision problem of whether or not noiseless feedback increases capacity is undecidable.
+We show that it is undecidable whether noiseless output feedback strictly increases the capacity of a state-dependent discrete memoryless channel with i.i.d. states. In both cases, the encoder observes all past states, the current state, and the next state. We prove this by reducing the emptiness problem for probabilistic finite automata to the feedback gain problem.
 
 ## Formalization and verification
 
