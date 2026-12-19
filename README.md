@@ -28,4 +28,4 @@ We construct a family of state-dependent discrete memoryless channels. When the 
 
 ## Formalization and verification
 
-The proofs use Lean 4.36.0 and Mathlib v4.36.0. The [verification record](formalization/comparator/verification.md) reports the axiom checks and Comparator replays with Lean, con-leche, and nanoda. See the build instructions for the [binary channel](formalization/README.md#binary-zs-channel-capacities) and [undecidability](formalization/README.md#checking-with-an-existing-build).
+The proofs use Lean 4.36.0 and Mathlib v4.36.0. The [verification record](formalization/comparator/verification.md) reports the axiom checks and Comparator replays with Lean, con-leche, and nanoda. See the build instructions for the [binary channel capacity calculations](formalization/README.md#binary-zs-channel-capacities) and the [undecidability proof](formalization/README.md#checking-with-an-existing-build).
