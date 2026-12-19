@@ -24,7 +24,7 @@ Matthew Ho, Abhiram Gorle, Tsachy Weissman
 
 [Paper](feedback_gain_undecidability.pdf) · [LaTeX source](feedback_gain_undecidability.tex) · [Lean proof](formalization/FeedbackGainTheorem.lean) · [Verification record](formalization/comparator/verification.md#comparator-verification)
 
-No algorithm can decide in general from a rational channel table whether feedback strictly increases capacity. The result holds even with 21 equiprobable i.i.d. states, 23 inputs, 6 outputs, and strictly positive transition probabilities. The encoder has the same one-step state lookahead with and without feedback.
+We construct a family of state-dependent discrete memoryless channels. When the encoder has access to the past, current, and next channel states, we prove that the decision problem of whether or not noiseless feedback increases capacity is undecidable.
 
 ## Formalization and verification
 
