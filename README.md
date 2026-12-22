@@ -18,7 +18,7 @@ For the i.i.d. ZS-channel of [Shemuel, Sabag, and Permuter](https://arxiv.org/pd
 
 Here $h$ denotes binary entropy in bits. The [Lean formalization](formalization/README.md#binary-zs-channel-capacities) covers both capacities and the strict gain in Theorem 1, as well as Corollary 1 for every positive integer delay. At delay two, the encoder can use all earlier outputs except the most recent one. Even this much feedback gives no gain.
 
-## On Undecidability of Feedback Gains for Capacity with Finite Lookahead for State-Dependent Channels
+## On Undecidability of Feedback Gains for DMCs with i.i.d. States and Finite Lookahead
 
 Matthew Ho, Abhiram Gorle, Tsachy Weissman
 
